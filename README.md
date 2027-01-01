@@ -25,7 +25,9 @@ Share the call link privately. Anyone who has it can join. Opening the link does
 
 The random invite in the URL fragment is the room ID and Trystero password. The browser does not send the fragment to the web host. Trystero exchanges encrypted connection offers through public Nostr relays and uses STUN for address discovery. Participants can see each other's network addresses.
 
-Each browser sends encrypted media directly to every other participant, so upload usage grows with the group. This works best for small calls. There is no TURN fallback for networks that block direct connections.
+WebRTC prefers direct connections. If a carrier NAT or firewall blocks them, the browsers can use [Evan Brass's public TURN relay](https://turn.evan-brass.net/), including TURN over TLS on port 443. Browsers contact the relay during connection setup even if the call ends up direct. The relay can see IP addresses and traffic volume, but not the contents of the call.
+
+This free relay has no uptime guarantee. Networks that block UDP may still fail to connect, even with TLS enabled. Each browser sends a separate stream to every other participant, so small groups work best.
 
 ## Test
 
