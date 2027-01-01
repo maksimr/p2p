@@ -15,7 +15,7 @@ Open the localhost URL, click **Start a call**, and allow camera and microphone 
 
 ## Call other people
 
-Run `npm run build` and serve the contents of `dist/` on a static HTTPS host. A localhost link only works on your own device. Everyone should use the same hosted URL.
+[Open p2p on GitHub Pages](https://maksimr.github.io/p2p/). Each push to `main` builds and deploys `dist/`. A localhost link only works on your own device.
 
 Share the call link privately. Anyone who has it can join. Opening the link does not start capture until the visitor clicks **Join call**. If a device is unavailable or access is denied, use the mic and camera buttons to retry separately.
 
