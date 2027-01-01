@@ -54,6 +54,29 @@ test('three people can join by link, mute, stop video and leave', async ({ conte
   }
   await page.getByLabel('Microphone').click()
   await expect(second.getByText(/Muted/)).toBeVisible()
+
+  // Safari mutes the first tab's capture tracks when a second tab starts capturing.
+  const preview = page.locator('video').first()
+  const interrupt = muted => preview.evaluate((video, muted) => {
+    const [camera] = video.srcObject.getVideoTracks()
+    Object.defineProperty(camera, 'muted', { configurable: true, value: muted })
+    camera.dispatchEvent(new Event(muted ? 'mute' : 'unmute'))
+  }, muted)
+  await interrupt(true)
+  await expect(preview).toBeHidden()
+  await expect(page.getByText(/another tab/i)).toBeVisible()
+  await expect(third.locator('video:visible')).toHaveCount(2)
+  await interrupt(false)
+  await expect(preview).toBeVisible()
+  await expect(page.getByText(/another tab/i)).toBeHidden()
+  await expect(third.locator('video:visible')).toHaveCount(3)
+
+  await interrupt(true)
+  await page.getByLabel('Camera').click()
+  await expect(preview).toBeVisible()
+  await expect(preview.evaluate(v => v.srcObject.getVideoTracks().length)).resolves.toBe(1)
+  await expect(page.getByLabel('Microphone')).toHaveAttribute('aria-pressed', 'false')
+  await expect(third.locator('video:visible')).toHaveCount(3)
   await page.getByLabel('Camera').click()
   await expect(third.locator('video:visible')).toHaveCount(2)
   await expect(page.locator('video').first().evaluate(v => v.srcObject.getTracks().every(t => !t.enabled))).resolves.toBe(true)

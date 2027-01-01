@@ -13,6 +13,8 @@ npm run dev
 
 Open the localhost URL, click **Start a call**, and allow camera and microphone access. Copy the call link and open it in another tab to test. Mute one tab to avoid feedback.
 
+[Safari only lets one tab capture the camera and microphone at a time](https://webkit.org/blog/7763/a-closer-look-into-webrtc/). To test two live feeds on one Mac, open the second link in another browser. If capture pauses, use the camera or mic button to resume in that tab.
+
 ## Call other people
 
 [Open p2p on GitHub Pages](https://maksimr.github.io/p2p/). Each push to `main` builds and deploys `dist/`. A localhost link only works on your own device.
