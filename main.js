@@ -117,13 +117,20 @@ function startCall(id) {
     if (code === 'peer-connect-failed') notice.textContent = 'Could not connect to a participant. Try another network.'
   })
 
+  const trackFor = kind => local.getTracks().find(track => track.kind === kind)
+
   function share(target) {
     const metadata = {}
+    const paused = []
     for (const [kind, button] of Object.entries(controls)) {
-      const active = local.getTracks().some(track => track.kind === kind && track.enabled)
-      metadata[kind] = active
-      button.setAttribute('aria-pressed', active)
+      const track = trackFor(kind)
+      if (track?.enabled && track.muted) paused.push(button.getAttribute('aria-label'))
+      metadata[kind] = !!track?.enabled && !track.muted
+      button.setAttribute('aria-pressed', metadata[kind])
     }
+    $('#interruption').textContent = paused.length
+      ? `Capture paused. Another tab may be using your devices. Select ${paused.join(' and ')} to resume here.`
+      : ''
     tiles.get('self').show(local, metadata)
     if (!receivers.size) return
     room.addStream(local, { target: target ?? [...receivers], metadata }).catch(() => {
@@ -138,7 +145,13 @@ function startCall(id) {
       const stream = await navigator.mediaDevices.getUserMedia(constraints)
       if (left) return stream.getTracks().forEach(track => track.stop())
       for (const track of stream.getTracks()) {
+        const previous = trackFor(track.kind)
+        if (previous) {
+          local.removeTrack(previous)
+          previous.stop()
+        }
         local.addTrack(track)
+        track.onmute = track.onunmute = () => share()
         track.onended = () => {
           local.removeTrack(track)
           share()
@@ -154,8 +167,8 @@ function startCall(id) {
 
   for (const [kind, button] of Object.entries(controls)) {
     button.onclick = () => {
-      const track = local.getTracks().find(track => track.kind === kind)
-      if (!track) return capture({ [kind]: true })
+      const track = trackFor(kind)
+      if (!track || track.muted) return capture({ [kind]: true })
       track.enabled = !track.enabled
       share()
     }
