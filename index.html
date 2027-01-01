@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#faf9f5">
+    <title>p2p · Group video calls</title>
+    <link rel="icon" href="./camera.svg">
+    <link rel="stylesheet" href="./style.css">
+    <script type="module" src="./main.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="logo"><img src="./camera.svg" alt="" width="46" height="40">p2p</div>
+      <button id="help">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9a2.8 2.8 0 1 1 4.1 2.5q-1.4.7-1.4 2M12 17v.1"/></svg>
+        How it works
+      </button>
+      <button id="copy" class="primary" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#link"/></svg>
+        <span>Copy call link</span>
+      </button>
+    </header>
+
+    <main id="home">
+      <div class="intro">
+        <h1>Video calls,<br><span>peer to peer.</span></h1>
+        <p>Start a group call right in your browser.<br>No accounts, no downloads.</p>
+        <div class="actions">
+          <button id="start" class="primary">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 5-3q1-.5 1 .5v9q0 1-1 .5l-5-3M6 12h6m-3-3v6"/></svg>
+            <span>Start a call</span>
+          </button>
+          <form id="join">
+            <div class="divider">or</div>
+            <div class="field">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path id="link" d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L11.8 5m2.2 6a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.5"/></svg>
+              <input id="invite" aria-label="Call link" placeholder="Paste a call link" type="url" required autocomplete="off" spellcheck="false">
+              <button>Join <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+            </div>
+          </form>
+          <a id="back" href="./" hidden>Back to home</a>
+          <p id="error" role="alert"></p>
+        </div>
+      </div>
+      <img class="friends" src="./friends.svg" alt="" width="600" height="500">
+    </main>
+
+    <footer>
+      <span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v1"/></svg>
+        End-to-end encrypted
+      </span>
+      <a href="https://github.com/maksimr/p2p">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" stroke="none"><path d="M12 .7a11.5 11.5 0 0 0-3.63 22.42c.58.1.79-.25.79-.56v-2.14c-3.21.7-3.88-1.36-3.88-1.36-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.97.1-.75.4-1.26.74-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.77.11 3.06.74.81 1.18 1.84 1.18 3.1 0 4.42-2.7 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.15c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .7Z"/></svg>
+        GitHub
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>
+      </a>
+    </footer>
+
+    <main id="call" hidden aria-label="Video call">
+      <p id="count" role="status"></p>
+      <div id="grid"></div>
+      <p id="notice" role="alert"></p>
+      <div class="controls">
+        <button id="audio" aria-label="Microphone" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/><path class="slash" d="M2 2l20 20"/></svg>
+        </button>
+        <button id="video" aria-label="Camera" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 5-3q1-.5 1 .5v9q0 1-1 .5l-5-3"/><path class="slash" d="M2 2l20 20"/></svg>
+        </button>
+        <button id="leave">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 11Q12 4 22 11Q23 12 22 15l-1 1-5-2v-3q-4-1-8 0v3l-5 2-1-1q-1-3 0-4Z"/></svg>
+          Leave
+        </button>
+      </div>
+    </main>
+
+    <template id="tile">
+      <figure>
+        <video autoplay playsinline></video>
+        <button class="primary" hidden>Play video and audio</button>
+        <figcaption></figcaption>
+      </figure>
+    </template>
+
+    <dialog aria-labelledby="about">
+      <h2 id="about">How it works</h2>
+      <p>Start a call, then copy the link and send it to the people you want to invite. They can open the link in their browser and click Join call.</p>
+      <p>Anyone with the link can join. Share it privately. Your camera and microphone start when you join, if you allow access.</p>
+      <p>Trystero uses public relays to introduce browsers. Audio and video travel directly between participants over encrypted connections. Participants can see each other's IP addresses.</p>
+      <p>Small groups work best. Some networks block direct connections.</p>
+      <form method="dialog"><button class="primary" autofocus>Got it</button></form>
+    </dialog>
+  </body>
+</html>
