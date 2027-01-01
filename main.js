@@ -7,7 +7,8 @@ function roomId(hash) {
 
 const invited = roomId(location.hash)
 
-$('#help').onclick = () => $('dialog').showModal()
+$('#help').onclick = () => $('#help-dialog').showModal()
+$('#open-settings').onclick = () => $('#settings').showModal()
 if (invited) {
   $('h1').textContent = 'Ready to join?'
   $('.intro > p').textContent = 'Allow camera and microphone access when prompted. Only join calls with people you trust.'
@@ -72,7 +73,45 @@ function startCall(id) {
       : `${tiles.size} people in the call`
   }
 
-  function addTile(id, label) {
+  const indicators = $('#show-connections')
+  let statsTimer
+  $('#show-names').onchange = event => $('#grid').classList.toggle('show-names', event.target.checked)
+  indicators.onchange = () => {
+    clearInterval(statsTimer)
+    updateBadges()
+    if (indicators.checked) statsTimer = setInterval(updateBadges, 3000)
+  }
+
+  function updateBadges() {
+    for (const { connection, badge } of tiles.values()) {
+      if (connection) updateConnection(connection, badge)
+    }
+  }
+
+  async function updateConnection(connection, badge) {
+    badge.hidden = !indicators.checked
+    if (badge.hidden) return
+    const stats = await connection.getStats().catch(() => new Map())
+    const reports = [...stats.values()]
+    const transport = reports.find(s => s.type === 'transport' && s.selectedCandidatePairId)
+    const pair = stats.get(transport?.selectedCandidatePairId)
+      ?? reports.find(s => s.type === 'candidate-pair' && s.selected) // Firefox
+    const localType = stats.get(pair?.localCandidateId)?.candidateType
+    const remoteType = stats.get(pair?.remoteCandidateId)?.candidateType
+
+    let route = 'Unknown'
+    if (connection.connectionState !== 'connected') route = 'Connecting…'
+    else if (localType === 'relay' || remoteType === 'relay') route = 'TURN'
+    else if (localType && remoteType) route = 'Direct'
+
+    badge.dataset.route = route
+    const rtt = pair?.currentRoundTripTime
+    badge.textContent = Number.isFinite(rtt) && connection.connectionState === 'connected'
+      ? `${route} · ${Math.round(rtt * 1000)} ms`
+      : route
+  }
+
+  function addTile(id, label, connection) {
     const tile = $('#tile').content.firstElementChild.cloneNode(true)
     const video = tile.querySelector('video')
     const play = tile.querySelector('button')
@@ -90,15 +129,17 @@ function startCall(id) {
       if (video.srcObject !== stream) video.srcObject = stream
       if (stream.active && video.paused) video.play().catch(() => { play.hidden = false })
     }
-    tiles.set(id, { tile, show })
+    const badge = tile.querySelector('.connection')
+    tiles.set(id, { tile, show, connection, badge })
     $('#grid').append(tile)
+    if (connection) updateConnection(connection, badge)
     updateCount()
   }
 
   addTile('self', 'You')
   room.onPeerJoin(async ({ peerId }) => {
-    addTile(peerId, `Guest ${++guestNumber}`)
     const { connection } = room.getPeers()[peerId]
+    addTile(peerId, `Guest ${++guestNumber}`, connection)
 
     // Let the data-channel answerer offer media first. Simultaneous offers can mute Safari tracks.
     if (connection.localDescription.type === 'answer') {
@@ -192,6 +233,7 @@ function startCall(id) {
 
   function disconnect() {
     left = true
+    clearInterval(statsTimer)
     local.getTracks().forEach(track => track.stop())
     return room.leave()
   }

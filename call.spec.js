@@ -39,6 +39,11 @@ test('three people can join by link, mute, stop video and leave', async ({ conte
   await page.getByRole('button', { name: 'Start a call' }).click()
   await expect(page.locator('#audio')).toHaveAttribute('aria-pressed', 'true')
   await context.grantPermissions(['camera', 'microphone', 'clipboard-read', 'clipboard-write'])
+  const settings = tab => tab.getByRole('button', { name: 'Settings' })
+  await expect(page.locator('figcaption')).toBeHidden()
+  await settings(page).click()
+  await page.getByLabel('Show connection indicators').check()
+  await page.getByText('Done', { exact: true }).click()
   await page.getByText('Copy call link').click()
   await expect(page.getByText('Link copied!')).toBeVisible()
   const link = await page.evaluate(() => navigator.clipboard.readText())
@@ -57,6 +62,15 @@ test('three people can join by link, mute, stop video and leave', async ({ conte
     await expect.poll(() => tab.locator('video').evaluateAll(videos =>
       videos.filter(v => !v.paused && v.videoWidth && v.srcObject.getAudioTracks().length).length
     ), { timeout: 15000 }).toBe(3)
+    await expect(tab.locator('figcaption:visible')).toHaveCount(0)
+    if (tab !== page) {
+      await expect(tab.locator('.connection:visible')).toHaveCount(0)
+      await settings(tab).click()
+      await tab.getByLabel('Show connection indicators').check()
+      await tab.getByText('Done', { exact: true }).click()
+    }
+    const direct = /^Direct · \d+ ms$/
+    await expect(tab.locator('.connection:visible')).toHaveText([direct, direct])
     expect(await tab.evaluate(() => window.rollbacks)).toBe(0)
     expect(await tab.evaluate(() => window.iceUrls)).toEqual(expect.arrayContaining([
       expect.stringMatching(/^stun:/),
@@ -64,6 +78,12 @@ test('three people can join by link, mute, stop video and leave', async ({ conte
       expect.stringMatching(/^turns:.*:443\?transport=tcp$/),
     ]))
   }
+  await settings(second).click()
+  await second.getByLabel('Show names').check()
+  await second.getByLabel('Show connection indicators').uncheck()
+  await second.keyboard.press('Escape')
+  await expect(second.locator('figcaption:visible')).toHaveCount(3)
+  await expect(second.locator('.connection:visible')).toHaveCount(0)
   await page.getByLabel('Microphone').click()
   await expect(second.getByText(/Muted/)).toBeVisible()
 
@@ -95,4 +115,20 @@ test('three people can join by link, mute, stop video and leave', async ({ conte
   await page.getByText('Leave').click()
   await expect(page.getByRole('button', { name: 'Start a call' })).toBeVisible()
   await expect(second.locator('video')).toHaveCount(2)
+
+  await settings(second).click()
+  await second.getByLabel('Show connection indicators').check()
+  await second.getByText('Done', { exact: true }).click()
+  await expect(second.locator('.connection:visible')).toHaveText([/^Direct · \d+ ms$/])
+
+  // Simulate the remaining guest switching to TURN on their end only.
+  await second.evaluate(() => {
+    RTCPeerConnection.prototype.getStats = async () => new Map([
+      ['transport', { type: 'transport', selectedCandidatePairId: 'active' }],
+      ['active', { type: 'candidate-pair', localCandidateId: 'a', remoteCandidateId: 'b', currentRoundTripTime: 0.083 }],
+      ['a', { candidateType: 'host' }],
+      ['b', { candidateType: 'relay' }],
+    ])
+  })
+  await expect(second.locator('.connection:visible')).toHaveText(['TURN · 83 ms'])
 })
