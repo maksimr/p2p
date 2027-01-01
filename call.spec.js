@@ -18,6 +18,16 @@ test('three people can join by link, mute, stop video and leave', async ({ conte
     })
   })
 
+  // Safari can leave remote tracks muted after rolling back simultaneous media offers.
+  await context.addInitScript(() => {
+    window.rollbacks = 0
+    const setLocal = RTCPeerConnection.prototype.setLocalDescription
+    RTCPeerConnection.prototype.setLocalDescription = function (...args) {
+      if (args[0]?.type === 'rollback') window.rollbacks++
+      return setLocal.apply(this, args)
+    }
+  })
+
   await page.goto('/')
   await page.getByRole('button', { name: 'Start a call' }).click()
   await expect(page.locator('#audio')).toHaveAttribute('aria-pressed', 'true')
@@ -40,6 +50,7 @@ test('three people can join by link, mute, stop video and leave', async ({ conte
     await expect.poll(() => tab.locator('video').evaluateAll(videos =>
       videos.filter(v => !v.paused && v.videoWidth && v.srcObject.getAudioTracks().length).length
     ), { timeout: 15000 }).toBe(3)
+    expect(await tab.evaluate(() => window.rollbacks)).toBe(0)
   }
   await page.getByLabel('Microphone').click()
   await expect(second.getByText(/Muted/)).toBeVisible()
