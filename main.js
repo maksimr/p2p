@@ -45,6 +45,7 @@ function startCall(id) {
 
   const local = new MediaStream()
   const tiles = new Map()
+  const receivers = new Set()
   const notice = $('#notice')
   const controls = { audio: $('#audio'), video: $('#video') }
   let guestNumber = 0
@@ -80,12 +81,33 @@ function startCall(id) {
   }
 
   addTile('self', 'You')
-  room.onPeerJoin(({ peerId }) => {
+  room.onPeerJoin(async ({ peerId }) => {
     addTile(peerId, `Guest ${++guestNumber}`)
-    share(peerId)
+    const { connection } = room.getPeers()[peerId]
+
+    // Let the data-channel answerer offer media first. Simultaneous offers can mute Safari tracks.
+    if (connection.localDescription.type === 'answer') {
+      await initialCapture
+      if (left || connection.signalingState === 'closed') return
+      // A guest without devices still needs an offer to receive the other person's video.
+      if (!local.active) connection.addTransceiver('video', { direction: 'recvonly' })
+      beginSharing()
+    } else {
+      connection.addEventListener('signalingstatechange', function onAnswer() {
+        if (connection.signalingState !== 'stable') return
+        connection.removeEventListener('signalingstatechange', onAnswer)
+        beginSharing()
+      })
+    }
+
+    function beginSharing() {
+      receivers.add(peerId)
+      if (local.active) share(peerId)
+    }
   })
   room.onPeerStream((stream, { peerId, metadata }) => tiles.get(peerId)?.show(stream, metadata))
   room.onPeerLeave(({ peerId }) => {
+    receivers.delete(peerId)
     tiles.get(peerId)?.tile.remove()
     tiles.delete(peerId)
     updateCount()
@@ -103,8 +125,8 @@ function startCall(id) {
       button.setAttribute('aria-pressed', active)
     }
     tiles.get('self').show(local, metadata)
-    if (target && !local.getTracks().length) return
-    room.addStream(local, { target, metadata }).catch(() => {
+    if (!receivers.size) return
+    room.addStream(local, { target: target ?? [...receivers], metadata }).catch(() => {
       notice.textContent = 'Could not share your media. Leave and rejoin to retry.'
     })
   }
@@ -138,7 +160,7 @@ function startCall(id) {
       share()
     }
   }
-  capture({ audio: true, video: { width: { ideal: 640 }, height: { ideal: 480 } } })
+  const initialCapture = capture({ audio: true, video: { width: { ideal: 640 }, height: { ideal: 480 } } })
 
   function disconnect() {
     left = true
