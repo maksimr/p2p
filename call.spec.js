@@ -1,0 +1,52 @@
+import { expect, test } from '@playwright/test'
+
+test('three people can join by link, mute, stop video and leave', async ({ context, page }) => {
+  // Route public Nostr traffic in memory. Trystero and WebRTC still run in each tab.
+  const subscriptions = new Map()
+  await context.routeWebSocket(/^wss:/, socket => {
+    socket.onClose(() => subscriptions.delete(socket))
+    socket.onMessage(message => {
+      const [type, data, filter] = JSON.parse(message)
+      if (type === 'REQ') {
+        subscriptions.set(socket, { id: data, topics: filter['#x'] })
+        socket.send(JSON.stringify(['EOSE', data]))
+      } else if (type === 'EVENT') {
+        for (const [peer, { id, topics }] of subscriptions) {
+          if (topics.includes(data.tags[0][1])) peer.send(JSON.stringify(['EVENT', id, data]))
+        }
+      }
+    })
+  })
+
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Start a call' }).click()
+  await expect(page.locator('#audio')).toHaveAttribute('aria-pressed', 'true')
+  await context.grantPermissions(['camera', 'microphone', 'clipboard-read', 'clipboard-write'])
+  await page.getByText('Copy call link').click()
+  await expect(page.getByText('Link copied!')).toBeVisible()
+  const link = await page.evaluate(() => navigator.clipboard.readText())
+  expect(link).toBe(page.url())
+
+  const second = await context.newPage()
+  await second.goto(link)
+  await expect(second.locator('video')).toHaveCount(0)
+  await second.getByText('Join call', { exact: true }).click()
+  const third = await context.newPage()
+  await third.goto('/')
+  await third.getByLabel('Call link', { exact: true }).fill(page.url())
+  await third.getByRole('button', { name: 'Join' }).click()
+
+  for (const tab of [page, second, third]) {
+    await expect.poll(() => tab.locator('video').evaluateAll(videos =>
+      videos.filter(v => !v.paused && v.videoWidth && v.srcObject.getAudioTracks().length).length
+    ), { timeout: 15000 }).toBe(3)
+  }
+  await page.getByLabel('Microphone').click()
+  await expect(second.getByText(/Muted/)).toBeVisible()
+  await page.getByLabel('Camera').click()
+  await expect(third.locator('video:visible')).toHaveCount(2)
+  await expect(page.locator('video').first().evaluate(v => v.srcObject.getTracks().every(t => !t.enabled))).resolves.toBe(true)
+  await page.getByText('Leave').click()
+  await expect(page.getByRole('button', { name: 'Start a call' })).toBeVisible()
+  await expect(second.locator('video')).toHaveCount(2)
+})

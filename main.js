@@ -1,0 +1,168 @@
+import { joinRoom } from 'trystero'
+
+const $ = selector => document.querySelector(selector)
+function roomId(hash) {
+  return /^#[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(hash) ? hash.slice(1) : null
+}
+
+const invited = roomId(location.hash)
+
+$('#help').onclick = () => $('dialog').showModal()
+if (invited) {
+  $('h1').textContent = 'Ready to join?'
+  $('.intro > p').textContent = 'Allow camera and microphone access when prompted. Only join calls with people you trust.'
+  $('#start span').textContent = 'Join call'
+  $('#join').hidden = true
+  $('#back').hidden = false
+} else if (location.hash) {
+  $('#error').textContent = 'This invite is incomplete. Ask for a new link.'
+}
+
+$('#start').onclick = () => startCall(invited)
+$('#join').onsubmit = event => {
+  event.preventDefault()
+  const url = new URL($('#invite').value)
+  const id = roomId(url.hash)
+  if (!id || url.origin !== location.origin || url.pathname !== location.pathname) {
+    $('#error').textContent = 'Paste a complete call link from this site.'
+    return
+  }
+  startCall(id)
+}
+
+function startCall(id) {
+  if (!window.isSecureContext || !navigator.mediaDevices || !window.RTCPeerConnection) {
+    $('#error').textContent = 'Use a browser with WebRTC over HTTPS or localhost.'
+    return
+  }
+
+  id ??= crypto.randomUUID()
+  const room = joinRoom({ appId: 'maksimr/p2p', password: id, identity: 'none' }, id)
+  history.replaceState(null, '', '#' + id)
+  $('#home').hidden = $('footer').hidden = $('#help').hidden = true
+  $('#call').hidden = $('#copy').hidden = false
+  $('#copy').focus()
+
+  const local = new MediaStream()
+  const tiles = new Map()
+  const notice = $('#notice')
+  const controls = { audio: $('#audio'), video: $('#video') }
+  let guestNumber = 0
+  let left = false
+
+  function updateCount() {
+    $('#count').textContent = tiles.size === 1
+      ? 'Just you here. Share the call link to invite others.'
+      : `${tiles.size} people in the call`
+  }
+
+  function addTile(id, label) {
+    const tile = $('#tile').content.firstElementChild.cloneNode(true)
+    const video = tile.querySelector('video')
+    const play = tile.querySelector('button')
+    const caption = tile.querySelector('figcaption')
+    video.setAttribute('aria-label', label)
+    video.muted = id === 'self'
+    video.hidden = true
+    caption.textContent = label
+    play.onclick = () => video.play()
+    video.onplaying = () => { play.hidden = true }
+
+    function show(stream, state) {
+      caption.textContent = state?.audio ? label : `${label} · Muted`
+      video.hidden = !state?.video
+      if (video.srcObject !== stream) video.srcObject = stream
+      if (stream.active && video.paused) video.play().catch(() => { play.hidden = false })
+    }
+    tiles.set(id, { tile, show })
+    $('#grid').append(tile)
+    updateCount()
+  }
+
+  addTile('self', 'You')
+  room.onPeerJoin(({ peerId }) => {
+    addTile(peerId, `Guest ${++guestNumber}`)
+    share(peerId)
+  })
+  room.onPeerStream((stream, { peerId, metadata }) => tiles.get(peerId)?.show(stream, metadata))
+  room.onPeerLeave(({ peerId }) => {
+    tiles.get(peerId)?.tile.remove()
+    tiles.delete(peerId)
+    updateCount()
+  })
+  room.onError(({ code }) => {
+    if (code === 'relay-failed') notice.textContent = 'Could not reach the public relays. Check your connection and reload.'
+    if (code === 'peer-connect-failed') notice.textContent = 'Could not connect to a participant. Try another network.'
+  })
+
+  function share(target) {
+    const metadata = {}
+    for (const [kind, button] of Object.entries(controls)) {
+      const active = local.getTracks().some(track => track.kind === kind && track.enabled)
+      metadata[kind] = active
+      button.setAttribute('aria-pressed', active)
+    }
+    tiles.get('self').show(local, metadata)
+    if (target && !local.getTracks().length) return
+    room.addStream(local, { target, metadata }).catch(() => {
+      notice.textContent = 'Could not share your media. Leave and rejoin to retry.'
+    })
+  }
+
+  async function capture(constraints) {
+    for (const kind of Object.keys(constraints)) controls[kind].disabled = true
+    notice.textContent = ''
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia(constraints)
+      if (left) return stream.getTracks().forEach(track => track.stop())
+      for (const track of stream.getTracks()) {
+        local.addTrack(track)
+        track.onended = () => {
+          local.removeTrack(track)
+          share()
+        }
+      }
+      share()
+    } catch {
+      notice.textContent = 'Check your device permissions. Use the mic or camera button to try again.'
+    } finally {
+      for (const kind of Object.keys(constraints)) controls[kind].disabled = false
+    }
+  }
+
+  for (const [kind, button] of Object.entries(controls)) {
+    button.onclick = () => {
+      const track = local.getTracks().find(track => track.kind === kind)
+      if (!track) return capture({ [kind]: true })
+      track.enabled = !track.enabled
+      share()
+    }
+  }
+  capture({ audio: true, video: { width: { ideal: 640 }, height: { ideal: 480 } } })
+
+  function disconnect() {
+    left = true
+    local.getTracks().forEach(track => track.stop())
+    return room.leave()
+  }
+  window.onpagehide = disconnect
+  $('#leave').onclick = async () => {
+    await disconnect()
+    history.replaceState(null, '', location.pathname)
+    location.reload()
+  }
+}
+
+window.onhashchange = () => location.reload()
+window.onpageshow = event => {
+  if (event.persisted && !$('#call').hidden) location.reload()
+}
+$('#copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(location.href)
+    $('#copy span').textContent = 'Link copied!'
+    setTimeout(() => { $('#copy span').textContent = 'Copy call link' }, 2000)
+  } catch {
+    $('#notice').textContent = 'Copy the call link from your address bar.'
+  }
+}
