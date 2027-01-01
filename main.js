@@ -37,7 +37,22 @@ function startCall(id) {
   }
 
   id ??= crypto.randomUUID()
-  const room = joinRoom({ appId: 'maksimr/p2p', password: id, identity: 'none' }, id)
+  const room = joinRoom({
+    appId: 'maksimr/p2p',
+    password: id,
+    identity: 'none',
+    // Public demo credentials published at https://turn.evan-brass.net/
+    turnConfig: [{
+      urls: [
+        'turn:turn.evan-brass.net',
+        'turn:turn.evan-brass.net:8743',
+        'turn:turn.evan-brass.net?transport=tcp',
+        'turns:turn.evan-brass.net:443?transport=tcp',
+      ],
+      username: 'user',
+      credential: 'password',
+    }],
+  }, id)
   history.replaceState(null, '', '#' + id)
   $('#home').hidden = $('footer').hidden = $('#help').hidden = true
   $('#call').hidden = $('#copy').hidden = false

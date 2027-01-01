@@ -18,13 +18,20 @@ test('three people can join by link, mute, stop video and leave', async ({ conte
     })
   })
 
-  // Safari can leave remote tracks muted after rolling back simultaneous media offers.
   await context.addInitScript(() => {
     window.rollbacks = 0
-    const setLocal = RTCPeerConnection.prototype.setLocalDescription
-    RTCPeerConnection.prototype.setLocalDescription = function (...args) {
-      if (args[0]?.type === 'rollback') window.rollbacks++
-      return setLocal.apply(this, args)
+    window.RTCPeerConnection = class extends RTCPeerConnection {
+      constructor(config) {
+        // Check the production ICE configuration without contacting public servers in tests.
+        super({ ...config, iceServers: [] })
+        window.iceUrls = config.iceServers.flatMap(server => server.urls)
+      }
+
+      setLocalDescription(...args) {
+        // Safari can leave remote tracks muted after rolling back simultaneous media offers.
+        if (args[0]?.type === 'rollback') window.rollbacks++
+        return super.setLocalDescription(...args)
+      }
     }
   })
 
@@ -51,6 +58,11 @@ test('three people can join by link, mute, stop video and leave', async ({ conte
       videos.filter(v => !v.paused && v.videoWidth && v.srcObject.getAudioTracks().length).length
     ), { timeout: 15000 }).toBe(3)
     expect(await tab.evaluate(() => window.rollbacks)).toBe(0)
+    expect(await tab.evaluate(() => window.iceUrls)).toEqual(expect.arrayContaining([
+      expect.stringMatching(/^stun:/),
+      expect.stringMatching(/^turn:/),
+      expect.stringMatching(/^turns:.*:443\?transport=tcp$/),
+    ]))
   }
   await page.getByLabel('Microphone').click()
   await expect(second.getByText(/Muted/)).toBeVisible()
