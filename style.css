@@ -174,7 +174,20 @@ figure {
 figure::before { content: 'Camera off'; }
 video { position: absolute; width: 100%; height: 100%; object-fit: contain; background: inherit; }
 figure:first-child video { transform: scaleX(-1); }
-figcaption { position: absolute; bottom: .8rem; left: .8rem; background: #11131cce; padding: .3rem .7rem; border-radius: .6rem; }
+figcaption, .connection { position: absolute; background: #11131cce; padding: .3rem .7rem; border-radius: .6rem; }
+figcaption { bottom: .8rem; left: .8rem; }
+.connection {
+  top: .8rem;
+  right: .8rem;
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  font-size: .85rem;
+  font-variant-numeric: tabular-nums;
+}
+.connection::before { content: ''; width: .55rem; height: .55rem; border-radius: 50%; background: #d3d5df; }
+.connection[data-route="Direct"]::before { background: #58e6a3; }
+.connection[data-route="TURN"]::before { background: #ffcc65; }
 figure button { position: absolute; }
 .controls { padding-block: 1.4rem; position: sticky; bottom: 0; background: var(--paper); }
 .controls button { height: 3.4rem; min-width: 3.4rem; border-radius: 2rem; padding: 0; }

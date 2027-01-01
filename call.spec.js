@@ -57,6 +57,8 @@ test('three people can join by link, mute, stop video and leave', async ({ conte
     await expect.poll(() => tab.locator('video').evaluateAll(videos =>
       videos.filter(v => !v.paused && v.videoWidth && v.srcObject.getAudioTracks().length).length
     ), { timeout: 15000 }).toBe(3)
+    const direct = /^Direct · \d+ ms$/
+    await expect(tab.locator('.connection:visible')).toHaveText([direct, direct])
     expect(await tab.evaluate(() => window.rollbacks)).toBe(0)
     expect(await tab.evaluate(() => window.iceUrls)).toEqual(expect.arrayContaining([
       expect.stringMatching(/^stun:/),
@@ -95,4 +97,15 @@ test('three people can join by link, mute, stop video and leave', async ({ conte
   await page.getByText('Leave').click()
   await expect(page.getByRole('button', { name: 'Start a call' })).toBeVisible()
   await expect(second.locator('video')).toHaveCount(2)
+
+  // Simulate the remaining guest switching to TURN on their end only.
+  await second.evaluate(() => {
+    RTCPeerConnection.prototype.getStats = async () => new Map([
+      ['transport', { type: 'transport', selectedCandidatePairId: 'active' }],
+      ['active', { type: 'candidate-pair', localCandidateId: 'a', remoteCandidateId: 'b', currentRoundTripTime: 0.083 }],
+      ['a', { candidateType: 'host' }],
+      ['b', { candidateType: 'relay' }],
+    ])
+  })
+  await expect(second.locator('.connection:visible')).toHaveText(['TURN · 83 ms'])
 })

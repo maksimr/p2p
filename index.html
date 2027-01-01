@@ -81,6 +81,7 @@
       <figure>
         <video autoplay playsinline></video>
         <button class="primary" hidden>Play video and audio</button>
+        <span class="connection" hidden title="Connection type and round-trip time">Connecting…</span>
         <figcaption></figcaption>
       </figure>
     </template>
@@ -90,6 +91,7 @@
       <p>Start a call, then copy the link and send it to the people you want to invite. They can open the link in their browser and click Join call.</p>
       <p>Anyone with the link can join. Share it privately. Your camera and microphone start when you join, if you allow access.</p>
       <p>Trystero uses public relays to introduce browsers. Calls use a direct connection when possible. Otherwise, a public TURN relay forwards the encrypted audio and video.</p>
+      <p>Each guest’s badge shows your connection to them (Direct or TURN) and the round-trip time in milliseconds when available.</p>
       <p>Participants and the relay at turn.evan-brass.net can see your IP address. The relay cannot hear or see the call. Small groups work best.</p>
       <form method="dialog"><button class="primary" autofocus>Got it</button></form>
     </dialog>
