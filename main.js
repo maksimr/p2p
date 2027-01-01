@@ -7,7 +7,8 @@ function roomId(hash) {
 
 const invited = roomId(location.hash)
 
-$('#help').onclick = () => $('dialog').showModal()
+$('#help').onclick = () => $('#help-dialog').showModal()
+$('#open-settings').onclick = () => $('#settings').showModal()
 if (invited) {
   $('h1').textContent = 'Ready to join?'
   $('.intro > p').textContent = 'Allow camera and microphone access when prompted. Only join calls with people you trust.'
@@ -72,8 +73,24 @@ function startCall(id) {
       : `${tiles.size} people in the call`
   }
 
-  async function monitorConnection(connection, badge) {
-    if (left || !badge.isConnected) return
+  const indicators = $('#show-connections')
+  let statsTimer
+  $('#show-names').onchange = event => $('#grid').classList.toggle('show-names', event.target.checked)
+  indicators.onchange = () => {
+    clearInterval(statsTimer)
+    updateBadges()
+    if (indicators.checked) statsTimer = setInterval(updateBadges, 3000)
+  }
+
+  function updateBadges() {
+    for (const { connection, badge } of tiles.values()) {
+      if (connection) updateConnection(connection, badge)
+    }
+  }
+
+  async function updateConnection(connection, badge) {
+    badge.hidden = !indicators.checked
+    if (badge.hidden) return
     const stats = await connection.getStats().catch(() => new Map())
     const reports = [...stats.values()]
     const transport = reports.find(s => s.type === 'transport' && s.selectedCandidatePairId)
@@ -92,7 +109,6 @@ function startCall(id) {
     badge.textContent = Number.isFinite(rtt) && connection.connectionState === 'connected'
       ? `${route} · ${Math.round(rtt * 1000)} ms`
       : route
-    setTimeout(() => monitorConnection(connection, badge), 3000)
   }
 
   function addTile(id, label, connection) {
@@ -113,13 +129,10 @@ function startCall(id) {
       if (video.srcObject !== stream) video.srcObject = stream
       if (stream.active && video.paused) video.play().catch(() => { play.hidden = false })
     }
-    tiles.set(id, { tile, show })
+    const badge = tile.querySelector('.connection')
+    tiles.set(id, { tile, show, connection, badge })
     $('#grid').append(tile)
-    if (connection) {
-      const badge = tile.querySelector('.connection')
-      badge.hidden = false
-      monitorConnection(connection, badge)
-    }
+    if (connection) updateConnection(connection, badge)
     updateCount()
   }
 
@@ -220,6 +233,7 @@ function startCall(id) {
 
   function disconnect() {
     left = true
+    clearInterval(statsTimer)
     local.getTracks().forEach(track => track.stop())
     return room.leave()
   }
