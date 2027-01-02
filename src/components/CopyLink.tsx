@@ -1,6 +1,7 @@
 import type { RefObject } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
-import { Icon } from '../assets/Icon.tsx'
+import { Icon } from './Icon.tsx'
+import { IconName } from './Icon.const.ts'
 import styles from './CopyLink.module.css'
 import shared from '../assets/styles/Shared.module.css'
 
@@ -37,7 +38,7 @@ export function CopyLink({ label, primary, buttonRef, onFail }: Props) {
       ref={buttonRef}
       onClick={copy}
     >
-      {copiedAt ? <Icon name="check" /> : <Icon name="link" />}
+      {copiedAt ? <Icon name={IconName.Check} /> : <Icon name={IconName.Link} />}
       <span>{copiedAt ? 'Link copied!' : label}</span>
     </button>
   )
