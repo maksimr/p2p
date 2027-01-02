@@ -3,12 +3,15 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency: pages
+concurrency: pages-${{ github.ref }}
 
 jobs:
   build:
@@ -26,8 +29,26 @@ jobs:
         with:
           path: dist
 
+  merge:
+    needs: build
+    # The repo is public, so only the owner's PRs merge themselves.
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login == github.repository_owner && !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: gh pr merge ${{ github.event.pull_request.number }} --squash --match-head-commit ${{ github.event.pull_request.head.sha }}
+      # A merge made with GITHUB_TOKEN does not trigger the push event above.
+      - run: gh workflow run pages.yml --ref main
+
   deploy:
     needs: build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       pages: write
