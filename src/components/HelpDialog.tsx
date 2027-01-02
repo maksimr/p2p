@@ -1,6 +1,7 @@
-import { CameraIcon, LinkIcon, LockIcon } from '../assets/Icons.jsx'
+import type { RefObject } from 'preact'
+import { CameraIcon, LinkIcon, LockIcon } from '../assets/Icons.tsx'
 
-export function HelpDialog({ dialogRef }) {
+export function HelpDialog({ dialogRef }: { dialogRef: RefObject<HTMLDialogElement | null> }) {
   return (
     <dialog id="help-dialog" aria-labelledby="about" ref={dialogRef}>
       <h2 id="about">How it works</h2>

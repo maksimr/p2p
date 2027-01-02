@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { roomId, roomIdFromLink } from './invite.js'
+import { roomId, roomIdFromLink } from './invite.ts'
 
 const id = '12345678-1234-1234-1234-123456789abc'
 const page = new URL('https://maksimr.github.io/p2p/')

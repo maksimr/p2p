@@ -1,7 +1,13 @@
-import { CameraIcon, LinkIcon } from '../assets/Icons.jsx'
-import { Dots, Intro } from '../components/Intro.jsx'
+import { CameraIcon, LinkIcon } from '../assets/Icons.tsx'
+import { Dots, Intro } from '../components/Intro.tsx'
 
-export function Join({ id, start, error }) {
+type Props = {
+  id: string | null
+  start: (id: string) => void
+  error: string
+}
+
+export function Join({ id, start, error }: Props) {
   if (!id) {
     return (
       <Intro id="join">

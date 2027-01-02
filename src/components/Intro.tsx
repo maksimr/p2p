@@ -1,17 +1,18 @@
+import type { ComponentChildren } from 'preact'
 import { useRef } from 'preact/hooks'
-import { HelpIcon, LockIcon } from '../assets/Icons.jsx'
+import { HelpIcon, LockIcon } from '../assets/Icons.tsx'
 import twoDots from '../assets/TwoDots.svg'
-import { HelpDialog } from './HelpDialog.jsx'
-import { ThemePicker } from './ThemePicker.jsx'
+import { HelpDialog } from './HelpDialog.tsx'
+import { ThemePicker } from './ThemePicker.tsx'
 
 // The page around the home and join screens.
-export function Intro({ id, children }) {
-  const help = useRef()
+export function Intro({ id, children }: { id: string; children: ComponentChildren }) {
+  const help = useRef<HTMLDialogElement>(null)
   return (
     <>
       <header>
         <div class="logo">p2p</div>
-        <button id="help" aria-label="How it works" aria-haspopup="dialog" onClick={() => help.current.showModal()}>
+        <button id="help" aria-label="How it works" aria-haspopup="dialog" onClick={() => help.current!.showModal()}>
           <HelpIcon />
           <span>How it works</span>
         </button>

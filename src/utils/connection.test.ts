@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { readRoute } from './connection.js'
+import { readRoute } from './connection.ts'
 
-const connection = (stats, connectionState = 'connected') => ({
+const connection = (stats: Record<string, object>, connectionState: RTCPeerConnectionState = 'connected') => ({
   connectionState,
   getStats: async () => new Map(Object.entries(stats)),
 })
@@ -24,7 +24,7 @@ test('Firefox marks the selected pair instead of reporting a transport', async (
 
 test('missing stats give no route or time', async () => {
   assert.deepEqual(await readRoute(connection({})), { route: 'Unknown', rtt: undefined })
-  const failing = { connectionState: 'connected', getStats: () => Promise.reject(new Error('closed')) }
+  const failing = { ...connection({}), getStats: () => Promise.reject(new Error('closed')) }
   assert.deepEqual(await readRoute(failing), { route: 'Unknown', rtt: undefined })
 })
 

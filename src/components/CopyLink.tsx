@@ -1,7 +1,15 @@
+import type { RefObject } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
-import { CheckIcon, LinkIcon } from '../assets/Icons.jsx'
+import { CheckIcon, LinkIcon } from '../assets/Icons.tsx'
 
-export function CopyLink({ label, primary, buttonRef, onFail }) {
+type Props = {
+  label: string
+  primary?: boolean
+  buttonRef?: RefObject<HTMLButtonElement | null>
+  onFail: () => void
+}
+
+export function CopyLink({ label, primary, buttonRef, onFail }: Props) {
   const [copiedAt, setCopiedAt] = useState(0)
 
   useEffect(() => {
