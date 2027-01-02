@@ -14,13 +14,17 @@
     "build": "vite build --base=./",
     "build:mockups": "node scripts/mockups/main.ts",
     "build:css": "node scripts/cssTypes.ts",
-    "test": "npm run test:lint && npm run test:css && npm run test:cpd && npm run test:types && npm run test:unit && npm run test:e2e",
+    "test": "npm run test:lint && npm run test:css && npm run test:cpd && npm run test:knip && npm run test:types && npm run test:unit && npm run test:e2e",
     "test:lint": "eslint . --max-warnings 0",
     "test:css": "node scripts/cssTypes.ts --listDifferent && check-unused-css",
     "test:cpd": "jscpd src e2e scripts --exit-code",
+    "test:knip": "knip --files",
     "test:types": "tsc",
     "test:unit": "node --test",
     "test:e2e": "playwright test"
+  },
+  "knip": {
+    "entry": ["scripts/mockups/pages/*.html"]
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^6.0.2",
@@ -37,6 +41,7 @@
     "eslint": "^10.17.0",
     "eslint-plugin-import-x": "^4.20.5",
     "jscpd": "^5.5.0",
+    "knip": "^6.59.0",
     "typed-css-modules": "^0.9.1",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "typescript-eslint": "^8.79.0",

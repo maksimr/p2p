@@ -20,13 +20,15 @@ npx playwright install chromium --only-shell
 npm test
 ```
 
-`npm test` runs ESLint, checks CSS Modules, duplicate code and types, runs the unit tests next to the code in `src/`, then the browser tests in `e2e/`.
+`npm test` runs ESLint, checks CSS Modules, duplicate code, unused files and types, runs the unit tests next to the code in `src/`, then the browser tests in `e2e/`.
 
 Run `npm run test:lint` to check style, function complexity and dead code, including unused exports. Use `npm run test:lint -- --fix` to apply automatic fixes. `npm run test:types` runs `tsc` with TypeScript 7 via `@typescript/native`. ESLint and the CSS checker still need TypeScript 6 installed as `typescript`.
 
 After you add, rename or remove a class in a `.module.css` file, run `npm run build:css` to update the `.d.ts` file next to it. `npm run test:css` fails if one is out of date or a class is unused.
 
 `npm run test:cpd` looks for copy-pasted code in `src/`, `e2e/` and `scripts/` with [jscpd](https://jscpd.dev). Any clone it finds fails `npm test`.
+
+`npm run test:knip` uses [Knip](https://knip.dev) to find JavaScript and TypeScript files that no entry point imports. The mockup pages are extra entry points in `package.json`.
 
 Run `npm run test:unit` or `npm run test:e2e` to run just the unit or browser tests.
 
