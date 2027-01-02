@@ -28,7 +28,7 @@ const allowedFiles = [
   filesIn('^src/assets/icons/', 'svg'),
   filesIn('^src/assets/styles/', 'css', 'css.d.ts'),
 
-  filesIn(e2e, 'ts'),
+  filesIn(e2e, 'test.ts', 'mock.ts', 'test.utils.ts'),
   filesIn(scripts, 'ts'),
   filesIn('^scripts/eslint/[^/]+/', 'ts'),
   filesIn(mockups, 'ts'),

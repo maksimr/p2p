@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { blockRelays, fakeRelays, spyOnWebRTC } from './fakes.ts'
-import { button, expectConnected, startCall } from './helpers.ts'
+import { blockRelays, fakeRelays, spyOnWebRTC } from './browser.mock.ts'
+import { button, expectConnected, startCall } from './call.test.utils.ts'
 
 test('invites and device recovery fit phone and tablet screens', async ({ context, page }) => {
   await blockRelays(context)
