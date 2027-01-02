@@ -1,6 +1,6 @@
 import type { RefObject } from 'preact'
 import { CameraIcon, LinkIcon, LockIcon } from '../assets/Icons.tsx'
-import styles from '../assets/styles/HelpDialog.module.css'
+import styles from './HelpDialog.module.css'
 import shared from '../assets/styles/Shared.module.css'
 
 export function HelpDialog({ dialogRef }: { dialogRef: RefObject<HTMLDialogElement | null> }) {

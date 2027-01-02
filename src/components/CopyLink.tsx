@@ -1,7 +1,7 @@
 import type { RefObject } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
 import { CheckIcon, LinkIcon } from '../assets/Icons.tsx'
-import styles from '../assets/styles/CopyLink.module.css'
+import styles from './CopyLink.module.css'
 import shared from '../assets/styles/Shared.module.css'
 
 type Props = {

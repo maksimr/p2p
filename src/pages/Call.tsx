@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { CameraIcon, FlipIcon, LeaveIcon, LockIcon, MicrophoneIcon, MoreIcon } from '../assets/Icons.tsx'
-import styles from '../assets/styles/Call.module.css'
+import styles from './Call.module.css'
 import shared from '../assets/styles/Shared.module.css'
 import { CopyLink } from '../components/CopyLink.tsx'
 import { Grid } from '../components/Grid.tsx'

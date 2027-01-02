@@ -1,5 +1,5 @@
 import type { ComponentChildren, RefObject } from 'preact'
-import styles from '../assets/styles/Settings.module.css'
+import styles from './Settings.module.css'
 import shared from '../assets/styles/Shared.module.css'
 import { ThemePicker } from './ThemePicker.tsx'
 

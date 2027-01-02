@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact'
-import styles from '../assets/styles/Header.module.css'
+import styles from './Header.module.css'
 
 export function Header({ children }: { children: ComponentChildren }) {
   return (

@@ -1,7 +1,7 @@
 import type { ComponentChildren } from 'preact'
 import { useRef } from 'preact/hooks'
 import { HelpIcon, LockIcon } from '../assets/Icons.tsx'
-import styles from '../assets/styles/Intro.module.css'
+import styles from './Intro.module.css'
 import twoDots from '../assets/TwoDots.svg'
 import { Header } from './Header.tsx'
 import { HelpDialog } from './HelpDialog.tsx'

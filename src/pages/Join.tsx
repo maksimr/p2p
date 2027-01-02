@@ -1,6 +1,6 @@
 import { CameraIcon, LinkIcon } from '../assets/Icons.tsx'
-import intro from '../assets/styles/Intro.module.css'
-import styles from '../assets/styles/Join.module.css'
+import intro from '../components/Intro.module.css'
+import styles from './Join.module.css'
 import shared from '../assets/styles/Shared.module.css'
 import { Dots, Intro } from '../components/Intro.tsx'
 

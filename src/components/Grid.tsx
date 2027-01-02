@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { CameraIcon } from '../assets/Icons.tsx'
-import styles from '../assets/styles/Grid.module.css'
+import styles from './Grid.module.css'
 import shared from '../assets/styles/Shared.module.css'
 import { useSpeaker } from '../hooks/useSpeaker.ts'
 import type { Person } from '../services/session.ts'
