@@ -2,7 +2,7 @@
 
 A small group video call app built with [Preact](https://preactjs.com/), [Trystero](https://github.com/dmotz/trystero) and WebRTC. No account or signaling server to run.
 
-![A three-person p2p video call on a phone and a tablet](https://maksimr.github.io/p2p/mockups.png)
+![A three-person p2p video call on a phone and a tablet](./docs/mockups.png)
 
 ## Call other people
 
