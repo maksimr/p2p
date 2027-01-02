@@ -1,6 +1,10 @@
-// Returns the route of a peer connection and its round-trip time in seconds, if known.
-export async function readRoute(connection) {
-  const stats = await connection.getStats().catch(() => new Map())
+export type Route = {
+  route: 'Connecting…' | 'Direct' | 'TURN' | 'Unknown'
+  rtt?: number // Round-trip time in seconds
+}
+
+export async function readRoute(connection: Pick<RTCPeerConnection, 'connectionState' | 'getStats'>): Promise<Route> {
+  const stats: ReadonlyMap<string, any> = await connection.getStats().catch(() => new Map())
   if (connection.connectionState !== 'connected') return { route: 'Connecting…' }
 
   const reports = [...stats.values()]
@@ -10,7 +14,7 @@ export async function readRoute(connection) {
   const localType = stats.get(pair?.localCandidateId)?.candidateType
   const remoteType = stats.get(pair?.remoteCandidateId)?.candidateType
 
-  let route = 'Unknown'
+  let route: Route['route'] = 'Unknown'
   if (localType === 'relay' || remoteType === 'relay') route = 'TURN'
   else if (localType && remoteType) route = 'Direct'
   return { route, rtt: pair?.currentRoundTripTime }

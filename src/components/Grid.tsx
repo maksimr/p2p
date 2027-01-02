@@ -1,9 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { CameraIcon } from '../assets/Icons.jsx'
-import { useSpeaker } from '../hooks/useSpeaker.js'
-import { readRoute } from '../utils/connection.js'
+import { CameraIcon } from '../assets/Icons.tsx'
+import { useSpeaker } from '../hooks/useSpeaker.ts'
+import type { Person } from '../services/session.ts'
+import { readRoute, type Route } from '../utils/connection.ts'
+import type { CallSettings } from './Settings.tsx'
 
-export function Grid({ people, rear, settings }) {
+export function Grid({ people, rear, settings }: { people: Person[]; rear: boolean; settings: CallSettings }) {
   const guests = people.slice(1)
   let layout = guests.length ? settings.layout : 'auto'
   if (layout === 'auto' && guests.length > 1) layout = 'sidebar'
@@ -21,30 +23,31 @@ export function Grid({ people, rear, settings }) {
   )
 }
 
-function Tile({ person, speaking, settings }) {
+function Tile({ person, speaking, settings }: { person: Person; speaking: boolean; settings: CallSettings }) {
   const { label, connection, stream, audio, video } = person
-  const player = useRef()
+  const player = useRef<HTMLVideoElement>(null)
   const [needsPlay, setNeedsPlay] = useState(false)
 
   useLayoutEffect(() => {
     if (!stream) return
-    if (player.current.srcObject !== stream) player.current.srcObject = stream
-    if (stream.active && player.current.paused) player.current.play().catch(() => setNeedsPlay(true))
+    const element = player.current!
+    if (element.srcObject !== stream) element.srcObject = stream
+    if (stream.active && element.paused) element.play().catch(() => setNeedsPlay(true))
   }, [person])
 
   return (
     <figure class={speaking ? 'speaker' : ''}>
       {!video && <CameraIcon off class="off round-icon" label="Video off" />}
       <video autoplay playsInline muted={!connection} hidden={!video} aria-label={label} ref={player} onPlaying={() => setNeedsPlay(false)} />
-      {needsPlay && <button class="primary" onClick={() => player.current.play()}>Play video and audio</button>}
+      {needsPlay && <button class="primary" onClick={() => player.current!.play()}>Play video and audio</button>}
       {settings.connections && connection && <ConnectionBadge connection={connection} />}
       {settings.names && <figcaption>{stream && !audio ? `${label} · Muted` : label}</figcaption>}
     </figure>
   )
 }
 
-function ConnectionBadge({ connection }) {
-  const [{ route, rtt }, setRoute] = useState({ route: 'Connecting…' })
+function ConnectionBadge({ connection }: { connection: RTCPeerConnection }) {
+  const [{ route, rtt }, setRoute] = useState<Route>({ route: 'Connecting…' })
 
   useEffect(() => {
     const read = () => readRoute(connection).then(setRoute)
@@ -55,7 +58,7 @@ function ConnectionBadge({ connection }) {
 
   return (
     <span class="connection row" data-route={route} title="Connection type and round-trip time">
-      {Number.isFinite(rtt) ? `${route} · ${Math.round(rtt * 1000)} ms` : route}
+      {rtt === undefined ? route : `${route} · ${Math.round(rtt * 1000)} ms`}
     </span>
   )
 }

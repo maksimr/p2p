@@ -4,7 +4,7 @@ A small group video call app built with [Preact](https://preactjs.com/), [Tryste
 
 ## Run locally
 
-Use Node.js 22.12+ and npm.
+Use Node.js 22.18+ and npm.
 
 ```sh
 npm ci
@@ -36,6 +36,6 @@ npx playwright install chromium --only-shell
 npm test
 ```
 
-`npm test` runs the unit tests next to the code in `src/`, then the browser tests in `e2e/`.
+`npm test` checks the types, runs the unit tests next to the code in `src/`, then the browser tests in `e2e/`.
 
 The browser tests connect up to three Chromium tabs with simulated cameras and microphones. They handle Nostr messages in memory and use real WebRTC connections between tabs. The fakes are in `e2e/fakes.js`.

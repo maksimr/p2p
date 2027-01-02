@@ -1,22 +1,31 @@
-// Owns the local camera and microphone. A kind is 'audio' or 'video'.
-export function createMedia({ onChange, onReplace, onSwitchFailed }) {
+export type Kind = 'audio' | 'video'
+export type DeviceState = 'on' | 'off' | 'paused'
+
+type Callbacks = {
+  onChange: () => void
+  onReplace: (previous: MediaStreamTrack, track: MediaStreamTrack) => void
+  onSwitchFailed: () => void
+}
+
+// Owns the local camera and microphone.
+export function createMedia({ onChange, onReplace, onSwitchFailed }: Callbacks) {
   const stream = new MediaStream()
   const camera = { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }
   let stopped = false
 
-  const open = constraints => navigator.mediaDevices.getUserMedia(constraints)
-  const trackFor = kind => stream.getTracks().find(track => track.kind === kind)
+  const open = (constraints: MediaStreamConstraints) => navigator.mediaDevices.getUserMedia(constraints)
+  const trackFor = (kind: string) => stream.getTracks().find(track => track.kind === kind)
   const isRear = () => camera.facingMode === 'environment'
 
   // Paused means the browser interrupted the capture, for example for another tab.
-  function stateOf(kind) {
+  function stateOf(kind: Kind): DeviceState {
     const track = trackFor(kind)
     if (!track?.enabled) return 'off'
     return track.muted ? 'paused' : 'on'
   }
 
   // Returns false when there is no working track to toggle and the device needs capturing.
-  function toggle(kind) {
+  function toggle(kind: Kind) {
     const track = trackFor(kind)
     if (!track || track.muted) return false
     track.enabled = !track.enabled
@@ -24,8 +33,8 @@ export function createMedia({ onChange, onReplace, onSwitchFailed }) {
     return true
   }
 
-  function use(opened) {
-    if (stopped) return opened?.getTracks().forEach(track => track.stop())
+  function use(opened: MediaStream) {
+    if (stopped) return opened.getTracks().forEach(track => track.stop())
     for (const track of opened.getTracks()) {
       const previous = trackFor(track.kind)
       if (previous) {
@@ -44,14 +53,14 @@ export function createMedia({ onChange, onReplace, onSwitchFailed }) {
     onChange()
   }
 
-  async function capture(kinds) {
+  async function capture(kinds: Kind[]) {
     use(await open({ audio: kinds.includes('audio'), video: kinds.includes('video') && camera }))
   }
 
   async function openOtherCamera() {
     const next = isRear() ? 'user' : 'environment'
     // Some phones can only open one camera at a time.
-    trackFor('video').stop()
+    trackFor('video')?.stop()
     try {
       const opened = await open({ video: { ...camera, facingMode: { exact: next } } })
       camera.facingMode = next
@@ -65,9 +74,11 @@ export function createMedia({ onChange, onReplace, onSwitchFailed }) {
 
   async function switchCamera() {
     try {
-      use(await openOtherCamera())
+      const opened = await openOtherCamera()
+      if (opened) use(opened)
     } catch (error) {
-      stream.removeTrack(trackFor('video'))
+      const lost = trackFor('video')
+      if (lost) stream.removeTrack(lost)
       onChange()
       throw error
     }

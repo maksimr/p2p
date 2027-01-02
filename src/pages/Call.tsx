@@ -1,14 +1,15 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { CameraIcon, FlipIcon, LeaveIcon, LockIcon, MicrophoneIcon, MoreIcon } from '../assets/Icons.jsx'
-import { CopyLink } from '../components/CopyLink.jsx'
-import { Grid } from '../components/Grid.jsx'
-import { Settings } from '../components/Settings.jsx'
+import { CameraIcon, FlipIcon, LeaveIcon, LockIcon, MicrophoneIcon, MoreIcon } from '../assets/Icons.tsx'
+import { CopyLink } from '../components/CopyLink.tsx'
+import { Grid } from '../components/Grid.tsx'
+import { Settings, type CallSettings } from '../components/Settings.tsx'
+import type { CallSession } from '../services/session.ts'
 
-export function Call({ call }) {
-  const [settings, setSettings] = useState({ layout: 'auto', names: false, connections: false })
-  const settingsDialog = useRef()
-  const copyButton = useRef()
-  useLayoutEffect(() => copyButton.current.focus(), [])
+export function Call({ call }: { call: CallSession }) {
+  const [settings, setSettings] = useState<CallSettings>({ layout: 'auto', names: false, connections: false })
+  const settingsDialog = useRef<HTMLDialogElement>(null)
+  const copyButton = useRef<HTMLButtonElement>(null)
+  useLayoutEffect(() => copyButton.current!.focus(), [])
 
   const alone = call.people.length === 1
   const waiting = alone && !call.blocked
@@ -59,7 +60,7 @@ export function Call({ call }) {
               <FlipIcon />
             </button>
           )}
-          <button aria-label="Settings" aria-haspopup="dialog" title="Settings" onClick={() => settingsDialog.current.showModal()}><MoreIcon /></button>
+          <button aria-label="Settings" aria-haspopup="dialog" title="Settings" onClick={() => settingsDialog.current!.showModal()}><MoreIcon /></button>
           <button id="leave" aria-label="Leave" title="Leave" onClick={call.leave}><LeaveIcon /></button>
         </div>
       </main>

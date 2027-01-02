@@ -1,8 +1,32 @@
 import { joinRoom } from 'trystero'
-import { createMedia } from './media.js'
+import { createMedia, type DeviceState, type Kind } from './media.ts'
+
+type Sharing = { audio: boolean; video: boolean }
+
+export type Person = Partial<Sharing> & {
+  id: string
+  label: string
+  connection?: RTCPeerConnection // Only guests have one.
+  stream?: MediaStream
+}
+
+export type CallSession = {
+  people: Person[] // You are always first.
+  audio: DeviceState
+  video: DeviceState
+  capturing: Kind[] // Devices that are starting
+  rear: boolean
+  canSwitchCamera: boolean
+  blocked: boolean
+  notice: string
+  toggle: (kind: Kind) => void
+  switchCamera: () => void
+  showNotice: (notice: string) => void
+  leave: () => void
+}
 
 // Joins a room. Passes the whole call, its state and actions, to onChange every time it changes.
-export function startSession(id, onChange) {
+export function startSession(id: string, onChange: (call: CallSession) => void) {
   const room = joinRoom({
     appId: 'maksimr/p2p',
     password: id,
@@ -21,7 +45,7 @@ export function startSession(id, onChange) {
   }, id)
   history.replaceState(null, '', '#' + id)
 
-  const receivers = new Set()
+  const receivers = new Set<string>()
   const media = createMedia({
     onChange: () => share(),
     onReplace(previous, track) {
@@ -32,11 +56,11 @@ export function startSession(id, onChange) {
   let guestNumber = 0
   let left = false
 
-  let call = {
-    people: [{ id: 'self', label: 'You' }], // You are always first.
-    audio: 'off', // 'on', 'off' or 'paused', like video
+  let call: CallSession = {
+    people: [{ id: 'self', label: 'You' }],
+    audio: 'off',
     video: 'off',
-    capturing: [], // Kinds of devices that are starting
+    capturing: [],
     rear: false,
     canSwitchCamera: false,
     blocked: false,
@@ -47,17 +71,17 @@ export function startSession(id, onChange) {
     leave,
   }
 
-  function update(changes) {
+  function update(changes: Partial<CallSession>) {
     call = { ...call, ...changes }
     onChange(call)
   }
 
-  function showStream(personId, stream, metadata) {
+  function showStream(personId: string, stream: MediaStream, metadata?: Partial<Sharing>) {
     const shown = { stream, audio: !!metadata?.audio, video: !!metadata?.video }
     update({ people: call.people.map(person => person.id === personId ? { ...person, ...shown } : person) })
   }
 
-  function showNotice(notice) {
+  function showNotice(notice: string) {
     update({ notice })
   }
 
@@ -66,11 +90,11 @@ export function startSession(id, onChange) {
   }
 
   room.onPeerJoin(async ({ peerId }) => {
-    const { connection } = room.getPeers()[peerId]
+    const connection = room.getPeers()[peerId].connection! // Null only with Trystero's scale plugin.
     update({ people: [...call.people, { id: peerId, label: `Guest ${++guestNumber}`, connection }] })
 
     // Let the data-channel answerer offer media first. Simultaneous offers can mute Safari tracks.
-    if (connection.localDescription.type === 'answer') {
+    if (connection.localDescription?.type === 'answer') {
       await initialCapture
       if (left || connection.signalingState === 'closed') return
       // A guest without devices still needs an offer to receive the other person's video.
@@ -89,7 +113,7 @@ export function startSession(id, onChange) {
       if (media.stream.active) share(peerId)
     }
   })
-  room.onPeerStream((stream, { peerId, metadata }) => showStream(peerId, stream, metadata))
+  room.onPeerStream((stream, { peerId, metadata }) => showStream(peerId, stream, metadata as Partial<Sharing>))
   room.onPeerLeave(({ peerId }) => {
     receivers.delete(peerId)
     update({ people: call.people.filter(person => person.id !== peerId) })
@@ -99,7 +123,7 @@ export function startSession(id, onChange) {
     if (code === 'peer-connect-failed') showNotice('Could not connect to a participant. Try another network.')
   })
 
-  function share(target) {
+  function share(target?: string) {
     const audio = media.stateOf('audio')
     const video = media.stateOf('video')
     const metadata = { audio: audio === 'on', video: video === 'on' }
@@ -109,7 +133,7 @@ export function startSession(id, onChange) {
     room.addStream(media.stream, { target: target ?? [...receivers], metadata }).catch(shareFailed)
   }
 
-  async function capture(kinds, open = media.capture) {
+  async function capture(kinds: Kind[], open: (kinds: Kind[]) => Promise<void> = media.capture) {
     update({ capturing: [...call.capturing, ...kinds], notice: '' })
     try {
       await open(kinds)
