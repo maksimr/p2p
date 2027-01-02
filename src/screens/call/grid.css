@@ -31,13 +31,11 @@ figure {
   border-radius: 1.4rem;
 }
 .off { position: absolute; margin: auto; max-width: 70%; max-height: 70%; background: #384157; color: white; }
-.off:has(+ video:not([hidden])) { display: none; }
 #grid[data-layout=auto] figure:first-child:nth-last-child(2) .off { padding: .8rem; }
 video { position: absolute; width: 100%; height: 100%; object-fit: cover; background: inherit; }
 #grid:not(.rear) figure:first-child video { transform: scaleX(-1); }
 figure button { position: absolute; }
 figcaption, .connection { position: absolute; background: #172335db; padding: .3em .7em; border-radius: .7em; }
-#grid:not(.show-names) figcaption { display: none; }
 figcaption { bottom: .75em; left: .75em; font-size: .94em; }
 .connection { top: .75em; right: .75em; gap: .4em; font-size: .875em; font-variant-numeric: tabular-nums; }
 .connection::before { content: ''; width: .56rem; height: .56rem; border-radius: 50%; background: #d3d5df; }

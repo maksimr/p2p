@@ -1,14 +1,11 @@
 /* Header during a call */
 #count { position: absolute; left: 50%; transform: translateX(-50%); font-weight: 650; }
 #count::before { content: ''; width: .56rem; height: .56rem; border-radius: 50%; background: #26b97b; }
-.secure { display: none; }
-header:has(#help[hidden]):not(:has(#copy)) .secure { display: block; color: var(--muted); }
+.secure { color: var(--muted); }
 
-/* The copy button moves between the header and the waiting panel. */
+/* The copy button is in the waiting panel while you are alone, then in the header. */
 header #copy { color: var(--blue); }
 #waiting #copy { max-width: 21rem; margin: 2rem auto 0; }
-#copy svg path, #copy.copied use { display: none; }
-#copy.copied svg path { display: block; stroke-width: 2.6; }
 header #copy.copied, #waiting #copy.copied { background: light-dark(#dcf7ed, #12392c); color: light-dark(#05724f, #7be0b8); }
 #waiting:has(.copied) .share, #waiting:not(:has(.copied)) .paste { display: none; }
 
@@ -29,7 +26,6 @@ header #copy.copied, #waiting #copy.copied { background: light-dark(#dcf7ed, #12
 .controls button { width: clamp(3rem, 16vw, 3.875rem); aspect-ratio: 1; border-radius: 50%; background: light-dark(#edf0f7, #262c3d); }
 .controls svg { width: 1.65rem; height: 1.65rem; }
 .controls [aria-pressed=false] { background: var(--text); color: var(--bg); }
-.controls [aria-pressed=true] .slash { display: none; }
 #leave { background: #d9353c; color: white; }
 .controls button:hover { filter: brightness(.9); }
 

@@ -1,0 +1,38 @@
+import { ThemePicker } from '../../components/theme-picker.jsx'
+
+const layouts = [
+  { value: 'auto', label: 'Auto', icon: <><rect width="42" height="30" opacity=".4" /><rect x="23" y="15" width="16" height="12" /></> },
+  { value: 'tiled', label: 'Tiled', icon: <><rect width="20" height="14" /><rect x="22" width="20" height="14" /><rect y="16" width="20" height="14" /><rect x="22" y="16" width="20" height="14" /></> },
+  { value: 'spotlight', label: 'Spotlight', icon: <rect width="42" height="30" /> },
+  { value: 'sidebar', label: 'Sidebar', icon: <><rect width="29" height="30" /><rect x="31" width="11" height="9" /><rect x="31" y="11" width="11" height="8" /><rect x="31" y="21" width="11" height="9" /></> },
+]
+
+export function Settings({ dialogRef, settings, onChange }) {
+  return (
+    <dialog id="settings" aria-labelledby="settings-title" ref={dialogRef}>
+      <h2 id="settings-title">Call settings</h2>
+      <form method="dialog">
+        <fieldset id="layout">
+          <legend>Layout</legend>
+          {layouts.map(({ value, label, icon }) => (
+            <label key={value}>
+              <svg viewBox="0 0 42 30" aria-hidden="true">{icon}</svg>
+              {label}
+              <input type="radio" name="layout" checked={settings.layout === value} onChange={() => onChange({ layout: value })} />
+            </label>
+          ))}
+        </fieldset>
+        <label>
+          Show names
+          <input type="checkbox" role="switch" checked={settings.names} onChange={event => onChange({ names: event.target.checked })} />
+        </label>
+        <label>
+          Show connection indicators
+          <input type="checkbox" role="switch" checked={settings.connections} onChange={event => onChange({ connections: event.target.checked })} />
+        </label>
+        <ThemePicker />
+        <button class="primary">Done</button>
+      </form>
+    </dialog>
+  )
+}
