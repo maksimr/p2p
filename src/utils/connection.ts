@@ -4,7 +4,7 @@ export type Route = {
 }
 
 export async function readRoute(connection: Pick<RTCPeerConnection, 'connectionState' | 'getStats'>): Promise<Route> {
-  const stats: ReadonlyMap<string, any> = await connection.getStats().catch(() => new Map())
+  const stats: RTCStatsReport = await connection.getStats().catch(() => new Map())
   if (connection.connectionState !== 'connected') return { route: 'Connecting…' }
 
   const reports = [...stats.values()]

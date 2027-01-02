@@ -22,8 +22,8 @@ async function joinCall(context: BrowserContext, link: string) {
 // Waits until each tab plays everyone's video with an audio track.
 async function expectConnected(...tabs: Page[]) {
   for (const tab of tabs) {
-    await expect.poll(() => tab.locator('video').evaluateAll((videos: Video[]) =>
-      videos.filter(v => !v.paused && v.videoWidth && v.srcObject.getAudioTracks().length).length
+    await expect.poll(() => tab.locator('video').evaluateAll(
+      (videos: Video[]) => videos.filter(v => !v.paused && v.videoWidth && v.srcObject.getAudioTracks().length).length,
     ), { timeout: 15000 }).toBe(tabs.length)
   }
 }
@@ -104,7 +104,9 @@ test('theme follows the system until changed at home or in a call', async ({ con
 })
 
 test('unsupported browsers explain why a call cannot start', async ({ page }) => {
-  await page.addInitScript(() => { Reflect.deleteProperty(window, 'RTCPeerConnection') })
+  await page.addInitScript(() => {
+    Reflect.deleteProperty(window, 'RTCPeerConnection')
+  })
   await page.goto('/')
   await button(page, 'Start a call').click()
   await expect(page.getByRole('alert')).toHaveText('Use a browser with WebRTC over HTTPS or localhost.')
@@ -198,10 +200,14 @@ test('the spotlight follows the loudest guest', async ({ context, page }) => {
   await expect(guest(2)).toBeHidden()
 
   const track = await guest(2).evaluate((v: Video) => v.srcObject.getAudioTracks()[0].id)
-  await page.evaluate(id => { window.loudTrack = id }, track)
+  await page.evaluate(id => {
+    window.loudTrack = id
+  }, track)
   await expect(guest(2)).toBeVisible()
   await expect(guest(1)).toBeHidden()
-  await page.evaluate(() => { window.loudTrack = null })
+  await page.evaluate(() => {
+    window.loudTrack = null
+  })
   await page.waitForTimeout(1500) // Longer than one speaker check.
   await expect(guest(2)).toBeVisible()
 
@@ -277,14 +283,18 @@ test('a failed camera switch keeps the call going', async ({ context, page }) =>
   const flip = button(page, 'Switch to back camera')
   const liveTracks = () => video.evaluate((v: Video) => v.srcObject.getTracks().filter(t => t.readyState === 'live').map(t => t.kind).sort())
 
-  await page.evaluate(() => { window.brokenCameras = 'rear' })
+  await page.evaluate(() => {
+    window.brokenCameras = 'rear'
+  })
   await flip.click()
   await expect(page.getByText('Could not switch cameras.')).toBeVisible()
   await expect(flip).toBeEnabled()
   await expect(video).toBeVisible()
   expect(await liveTracks()).toEqual(['audio', 'video'])
 
-  await page.evaluate(() => { window.brokenCameras = 'all' })
+  await page.evaluate(() => {
+    window.brokenCameras = 'all'
+  })
   await flip.click()
   await expect(page.getByText('Check your device permissions.')).toBeVisible()
   await expect(camera).toHaveAttribute('aria-pressed', 'false')
@@ -294,7 +304,9 @@ test('a failed camera switch keeps the call going', async ({ context, page }) =>
   await expect(video).toBeHidden()
   expect(await liveTracks()).toEqual(['audio'])
 
-  await page.evaluate(() => { window.brokenCameras = null })
+  await page.evaluate(() => {
+    window.brokenCameras = null
+  })
   await camera.click()
   await expect(video).toBeVisible()
   expect(await liveTracks()).toEqual(['audio', 'video'])
