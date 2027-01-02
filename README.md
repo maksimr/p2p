@@ -36,6 +36,8 @@ npx playwright install chromium --only-shell
 npm test
 ```
 
-`npm test` checks the types, runs the unit tests next to the code in `src/`, then the browser tests in `e2e/`.
+`npm test` checks the CSS Modules and types, runs the unit tests next to the code in `src/`, then the browser tests in `e2e/`.
+
+After you add, rename or remove a class in a `.module.css` file, run `npm run css:types` to update the `.d.ts` file next to it. `npm test` fails if one is out of date or a class is unused.
 
 The browser tests connect up to three Chromium tabs with simulated cameras and microphones. They handle Nostr messages in memory and use real WebRTC connections between tabs. The fakes are in `e2e/fakes.js`.

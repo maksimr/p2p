@@ -6,7 +6,9 @@
     "dev": "vite",
     "build": "vite build --base=./",
     "preview": "vite preview",
-    "test": "tsc && node --test && playwright test"
+    "css:types": "node scripts/cssTypes.ts",
+    "css:check": "node scripts/cssTypes.ts --listDifferent && check-unused-css",
+    "test": "npm run css:check && tsc && node --test && playwright test"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^6.0.2",
@@ -16,7 +18,14 @@
   "devDependencies": {
     "@playwright/test": "^1.66.1",
     "@types/node": "^24.19.5",
+    "check-unused-css": "^0.6.1",
+    "typed-css-modules": "^0.9.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"
+  },
+  "overrides": {
+    "check-unused-css": {
+      "typescript": "^6.0.0"
+    }
   }
 }
