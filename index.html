@@ -3,7 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="color-scheme" content="light dark">
+    <script>
+      // Runs before first paint so a saved theme does not flash.
+      document.querySelector('meta[name=color-scheme]').content = localStorage.getItem('p2p-theme') ?? 'light dark'
+    </script>
     <title>p2p · Group video calls</title>
     <link rel="icon" href="./two-dots.svg">
     <link rel="stylesheet" href="./style.css">
@@ -16,6 +20,15 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9a2.8 2.8 0 1 1 4.1 2.5q-1.4.7-1.4 2M12 17v.1"/></svg>
         <span>How it works</span>
       </button>
+      <label for="theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path fill="currentColor" stroke="none" d="M12 2.5a9.5 9.5 0 0 1 0 19Z"/></svg>
+        <span>Theme</span>
+        <select id="theme" title="Theme">
+          <option value="light dark">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
       <p id="count" role="status" hidden><span></span><span class="sr-only"> in the call</span></p>
       <svg class="secure" viewBox="0 0 24 24" role="img" aria-label="End-to-end encrypted"><use href="#lock"/></svg>
     </header>
@@ -69,6 +82,9 @@
         </button>
         <button id="video" aria-label="Camera" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#camera"/><path class="slash" d="M2 2l20 20"/></svg>
+        </button>
+        <button id="flip" aria-label="Switch to back camera" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 0 1 15-5l3 3m0-6v6h-6M21 13a9 9 0 0 1-15 5l-3-3m0 6v-6h6"/></svg>
         </button>
         <button id="open-settings" aria-label="Settings" aria-haspopup="dialog" title="Settings">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.1m6.9 0h.1m6.9 0h.1" stroke-width="3.5"/></svg>

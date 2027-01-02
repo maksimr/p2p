@@ -9,6 +9,14 @@ const invited = roomId(location.hash)
 
 $('#help').onclick = () => $('#help-dialog').showModal()
 $('#open-settings').onclick = () => $('#settings').showModal()
+
+const colorScheme = $('meta[name=color-scheme]')
+$('#theme').value = colorScheme.content
+$('#theme').onchange = event => {
+  colorScheme.content = event.target.value
+  localStorage.setItem('p2p-theme', event.target.value)
+}
+
 if (location.hash) {
   $('#join').hidden = true
   $('#back').hidden = false
@@ -61,6 +69,7 @@ function startCall(id) {
   history.replaceState(null, '', '#' + id)
   $('#home').hidden = $('footer').hidden = $('#help').hidden = true
   $('#call').hidden = $('#count').hidden = false
+  $('#settings .primary').before($('#theme').parentElement)
   const copy = $('#copy')
   copy.focus()
 
@@ -69,6 +78,8 @@ function startCall(id) {
   const receivers = new Set()
   const notice = $('#notice')
   const controls = { audio: $('#audio'), video: $('#video') }
+  const flip = $('#flip')
+  const camera = { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }
   let guestNumber = 0
   let left = false
 
@@ -258,6 +269,7 @@ function startCall(id) {
       metadata[kind] = !!track?.enabled && !track.muted
       button.setAttribute('aria-pressed', metadata[kind])
     }
+    flip.disabled = controls.video.disabled || !metadata.video
     $('#interruption').textContent = paused.length
       ? `Capture paused. Another tab may be using your devices. Select ${paused.join(' and ')} to resume here.`
       : ''
@@ -268,19 +280,47 @@ function startCall(id) {
     })
   }
 
-  async function capture(constraints) {
+  async function switchCamera() {
+    const next = camera.facingMode === 'environment' ? 'user' : 'environment'
+    // Some phones can only open one camera at a time.
+    trackFor('video').stop()
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { ...camera, facingMode: { exact: next } } })
+      camera.facingMode = next
+      return stream
+    } catch {
+      if (left) return
+      notice.textContent = 'Could not switch cameras.'
+      return navigator.mediaDevices.getUserMedia({ video: camera })
+    }
+  }
+
+  async function capture(constraints, switching = false) {
     for (const kind of Object.keys(constraints)) controls[kind].disabled = true
+    if (constraints.video) flip.disabled = true
     notice.textContent = ''
     try {
-      const stream = await navigator.mediaDevices.getUserMedia(constraints)
-      if (left) return stream.getTracks().forEach(track => track.stop())
+      const stream = switching ? await switchCamera() : await navigator.mediaDevices.getUserMedia(constraints)
+      if (left) return stream?.getTracks().forEach(track => track.stop())
       for (const track of stream.getTracks()) {
         const previous = trackFor(track.kind)
         if (previous) {
           local.removeTrack(previous)
           previous.stop()
+          if (receivers.size) room.replaceTrack(previous, track, { target: [...receivers] }).catch(() => {
+            notice.textContent = 'Could not share your media. Leave and rejoin to retry.'
+          })
         }
         local.addTrack(track)
+        if (track.kind === 'video') {
+          camera.facingMode = track.getSettings().facingMode || camera.facingMode
+          const rear = camera.facingMode === 'environment'
+          grid.classList.toggle('rear', rear)
+          flip.title = flip.ariaLabel = rear ? 'Switch to front camera' : 'Switch to back camera'
+          navigator.mediaDevices.enumerateDevices().then(devices => {
+            flip.hidden = devices.filter(device => device.kind === 'videoinput').length < 2
+          }).catch(() => { flip.hidden = true })
+        }
         track.onmute = track.onunmute = () => share()
         track.onended = () => {
           local.removeTrack(track)
@@ -290,23 +330,29 @@ function startCall(id) {
       blocked = false
       share()
     } catch {
+      if (switching) {
+        local.removeTrack(trackFor('video'))
+        share()
+      }
       blocked = !local.active
       if (!blocked || tiles.size > 1) notice.textContent = 'Check your device permissions. Use the mic or camera button to try again.'
     } finally {
       updateInvite()
       for (const kind of Object.keys(constraints)) controls[kind].disabled = false
+      if (constraints.video) flip.disabled = controls.video.getAttribute('aria-pressed') !== 'true'
     }
   }
 
   for (const [kind, button] of Object.entries(controls)) {
     button.onclick = () => {
       const track = trackFor(kind)
-      if (!track || track.muted) return capture({ [kind]: true })
+      if (!track || track.muted) return capture({ [kind]: kind === 'video' ? camera : true })
       track.enabled = !track.enabled
       share()
     }
   }
-  const initialCapture = capture({ audio: true, video: { width: { ideal: 640 }, height: { ideal: 480 } } })
+  flip.onclick = () => capture({ video: camera }, true)
+  const initialCapture = capture({ audio: true, video: camera })
 
   function disconnect() {
     left = true
