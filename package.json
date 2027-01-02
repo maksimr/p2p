@@ -6,6 +6,7 @@
     "dev": "vite",
     "preview": "vite preview",
     "build": "vite build --base=./",
+    "build:mockups": "node scripts/mockups/main.ts",
     "build:css": "node scripts/cssTypes.ts",
     "test": "npm run test:lint && npm run test:css && npm run test:cpd && npm run test:types && npm run test:unit && npm run test:e2e",
     "test:lint": "eslint . --max-warnings 0",
