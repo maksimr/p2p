@@ -32,8 +32,8 @@ Keep each `.module.css` beside its component. After adding, renaming or removing
 ## Verification
 
 - Run `npm run test:lint` before handing off changes. Use `npm run test:lint -- --fix` for automatic fixes. Keep functions within 15 cyclomatic complexity, 3 levels of nesting, 3 parameters and 30 statements. Remove dead code instead of suppressing lint errors.
-- Name tests `*.test.ts`. Put unit tests beside the code in `src/` or `scripts/`. Run one with `node --test src/utils/invite.test.ts`.
-- Cover call behavior in the `e2e/*.test.ts` file for that feature: `join`, `theme`, `layout`, `labels` or `camera`. Shared steps are in `e2e/helpers.ts`. Files run in parallel. Run one file with `npx playwright test camera` or one case with `npx playwright test -g 'three people'`. Playwright starts Vite on port 5175. Tests use simulated media devices and in-memory Nostr relays from `e2e/fakes.ts`, but real WebRTC between tabs.
+- Name tests `*.test.ts`, mock data and test doubles `*.mock.ts`, and shared test helpers `*.test.utils.ts`. Put unit tests beside the code in `src/` or `scripts/`. Run one with `node --test src/utils/invite.test.ts`.
+- Cover call behavior in the `e2e/*.test.ts` file for that feature: `join`, `theme`, `layout`, `labels` or `camera`. Shared steps are in `e2e/call.test.utils.ts`. Files run in parallel. Run one file with `npx playwright test camera` or one case with `npx playwright test -g 'three people'`. Playwright starts Vite on port 5175. Tests use simulated media devices and in-memory Nostr relays from `e2e/browser.mock.ts`, but real WebRTC between tabs.
 - To match CI, run `npm test` and then `npm run build`. The test command runs ESLint, checks CSS, rejects copy-pasted code (`npm run test:cpd`) and unused files (`npm run test:knip`), checks file locations and imports (`npm run test:depcruise`), runs TypeScript, then runs unit and browser tests. The build uses a relative base for GitHub Pages.
 
 ## Commit messages and releases

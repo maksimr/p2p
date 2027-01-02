@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { fakeRelays, spyOnWebRTC } from './fakes.ts'
-import { button, changeSettings, expectConnected, joinCall, startCall, type Video } from './helpers.ts'
+import { fakeRelays, spyOnWebRTC } from './browser.mock.ts'
+import { button, changeSettings, expectConnected, joinCall, startCall, type Video } from './call.test.utils.ts'
 
 test('each person chooses their own layout', async ({ context, page }) => {
   await fakeRelays(context)

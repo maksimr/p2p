@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { blockRelays } from './fakes.ts'
+import { blockRelays } from './browser.mock.ts'
 
 test('theme follows the system until changed at home or in a call', async ({ context, page }) => {
   await blockRelays(context)

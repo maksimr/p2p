@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
-import { blockRelays, fakePhoneCameras, fakeRelays, spyOnWebRTC } from './fakes.ts'
-import { button, expectConnected, joinCall, startCall, type Video } from './helpers.ts'
+import { blockRelays, fakePhoneCameras, fakeRelays, spyOnWebRTC } from './browser.mock.ts'
+import { button, expectConnected, joinCall, startCall, type Video } from './call.test.utils.ts'
 
 test('switching cameras reaches every guest and keeps the microphone muted', async ({ context, page }) => {
   await fakeRelays(context)

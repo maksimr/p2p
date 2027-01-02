@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
-import { fakeRelays, spyOnWebRTC } from './fakes.ts'
-import { button, changeSettings, expectConnected, joinCall, startCall } from './helpers.ts'
+import { fakeRelays, spyOnWebRTC } from './browser.mock.ts'
+import { button, changeSettings, expectConnected, joinCall, startCall } from './call.test.utils.ts'
 
 test('names and connection indicators appear once enabled', async ({ context, page }) => {
   await fakeRelays(context)

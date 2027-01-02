@@ -34,7 +34,7 @@ After you add, rename or remove a class in a `.module.css` file, run `npm run bu
 
 Run `npm run test:unit` or `npm run test:e2e` to run just the unit or browser tests.
 
-The browser tests connect up to three Chromium tabs with simulated cameras and microphones. They handle Nostr messages in memory and use real WebRTC connections between tabs. The fakes are in `e2e/fakes.ts`.
+The browser tests connect up to three Chromium tabs with simulated cameras and microphones. They handle Nostr messages in memory and use real WebRTC connections between tabs. Use `*.mock.ts` for mock data and test doubles, as in `e2e/browser.mock.ts`. Use `*.test.utils.ts` for shared test helpers, as in `e2e/call.test.utils.ts`.
 
 ## Deployment
 
