@@ -4,13 +4,16 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build --base=./",
     "preview": "vite preview",
-    "css:types": "node scripts/cssTypes.ts",
-    "css:check": "node scripts/cssTypes.ts --listDifferent && check-unused-css",
-    "lint": "eslint . --max-warnings 0",
-    "cpd": "jscpd src e2e scripts --exit-code",
-    "test": "npm run lint && npm run css:check && npm run cpd && tsc && node --test && playwright test"
+    "build": "vite build --base=./",
+    "build:css": "node scripts/cssTypes.ts",
+    "test": "npm run test:lint && npm run test:css && npm run test:cpd && npm run test:types && npm run test:unit && npm run test:e2e",
+    "test:lint": "eslint . --max-warnings 0",
+    "test:css": "node scripts/cssTypes.ts --listDifferent && check-unused-css",
+    "test:cpd": "jscpd src e2e scripts --exit-code",
+    "test:types": "tsc",
+    "test:unit": "node --test",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^6.0.2",
