@@ -1,11 +1,11 @@
 import { useRef } from 'preact/hooks'
-import { Icon } from '../components/Icon.tsx'
-import { IconName } from '../components/Icon.const.ts'
+import { Icon } from '../components/Icon/Icon.tsx'
+import { IconName } from '../components/Icon/Icon.const.ts'
 import styles from './Home.module.css'
-import intro from '../components/Intro.module.css'
+import intro from '../components/Intro/Intro.module.css'
 import shared from '../assets/styles/Shared.module.css'
-import { Dots } from '../components/Dots.tsx'
-import { Intro } from '../components/Intro.tsx'
+import { Dots } from '../components/Dots/Dots.tsx'
+import { Intro } from '../components/Intro/Intro.tsx'
 import { roomIdFromLink } from '../utils/invite.ts'
 
 type Props = {

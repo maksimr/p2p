@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks'
-import type { Person } from '../services/session.ts'
+import type { Person } from '../../../services/session.ts'
 
 // Returns the ID of the loudest guest, or the first guest until somebody speaks.
 export function useSpeaker(guests: Person[], active: boolean) {

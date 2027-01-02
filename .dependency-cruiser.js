@@ -2,6 +2,8 @@ const main = '^src/main[.]tsx$'
 const session = '^src/services/session[.]ts$'
 const pages = '^src/pages/'
 const components = '^src/components/'
+const componentFolder = `${components}[^/]+/`
+const componentFiles = `${componentFolder}[^/]+$`
 const hooks = '^src/hooks/'
 const services = '^src/services/'
 const utils = '^src/utils/'
@@ -20,12 +22,14 @@ const viewFiles = ['tsx', 'test.ts', 'module.css', 'module.css.d.ts']
 const allowedFiles = [
   main,
   filesIn(pages, ...viewFiles),
-  filesIn(components, ...viewFiles, 'const.ts'),
-  '^src/hooks/use[A-Z][^/]*[.]ts$', // Hook names start with use, as in useSpeaker.ts.
+  filesIn(componentFolder, ...viewFiles, 'const.ts'),
+  // Shared folders in src/ and a component's own folders follow the same rules.
+  ...['^src/', componentFolder].flatMap(folder => [
+    `${folder}hooks/use[A-Z][^/]*[.]ts$`, // Hook names start with use, as in useSpeaker.ts.
+    filesIn(`${folder}utils/`, 'ts'),
+    filesIn(`${folder}assets/`, 'svg'),
+  ]),
   filesIn(services, 'ts'),
-  filesIn(utils, 'ts'),
-  filesIn(assets, 'svg'),
-  filesIn('^src/assets/icons/', 'svg'),
   filesIn('^src/assets/styles/', 'css', 'css.d.ts'),
 
   filesIn(e2e, 'test.ts', 'mock.ts', 'test.utils.ts'),
@@ -50,8 +54,10 @@ export default {
   allowedSeverity: 'error',
   allowed: [
     allowImports(main, [pages, session, utils]),
-    allowImports(pages, [assets, components, utils]),
-    allowImports(components, [assets, components, hooks, utils]),
+    allowImports(pages, [assets, componentFiles, utils]),
+    allowImports(components, [assets, componentFiles, hooks, utils]),
+    // Only the component itself can import from its assets, hooks and utils folders.
+    allowImports('^src/components/([^/]+)/', '^src/components/$1/'),
     allowImports(hooks, hooks),
     allowImports(services, services),
     allowImports(utils, utils),

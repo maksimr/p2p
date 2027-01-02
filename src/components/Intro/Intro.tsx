@@ -1,11 +1,11 @@
 import type { ComponentChildren } from 'preact'
 import { useRef } from 'preact/hooks'
-import { Icon } from './Icon.tsx'
-import { IconName } from './Icon.const.ts'
+import { Icon } from '../Icon/Icon.tsx'
+import { IconName } from '../Icon/Icon.const.ts'
 import styles from './Intro.module.css'
-import { Header } from './Header.tsx'
-import { HelpDialog } from './HelpDialog.tsx'
-import { ThemePicker } from './ThemePicker.tsx'
+import { Header } from '../Header/Header.tsx'
+import { HelpDialog } from '../HelpDialog/HelpDialog.tsx'
+import { ThemePicker } from '../ThemePicker/ThemePicker.tsx'
 
 // The page around the home and join screens.
 export function Intro({ children }: { children: ComponentChildren }) {

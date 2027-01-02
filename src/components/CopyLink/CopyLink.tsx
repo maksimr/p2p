@@ -1,9 +1,9 @@
 import type { RefObject } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
-import { Icon } from './Icon.tsx'
-import { IconName } from './Icon.const.ts'
+import { Icon } from '../Icon/Icon.tsx'
+import { IconName } from '../Icon/Icon.const.ts'
 import styles from './CopyLink.module.css'
-import shared from '../assets/styles/Shared.module.css'
+import shared from '../../assets/styles/Shared.module.css'
 
 type Props = {
   label: string

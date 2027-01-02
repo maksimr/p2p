@@ -27,6 +27,8 @@ Use explicit `.ts` and `.tsx` extensions for local imports and `import type` for
 
 Put one component or one hook in each file, never both. `npm run test:lint` rejects a second one.
 
+Give each component its own folder, as in `src/components/Icon/Icon.tsx`. Put files only it uses in the same folder: styles and private child components at the top level, the rest in `assets/`, `hooks/` or `utils/`. Deleting the folder should remove everything the component owns. Keep code with several users in `src/assets/`, `src/hooks/` or `src/utils/`.
+
 Keep each `.module.css` beside its component. After adding, renaming or removing classes, run `npm run build:css` and commit the generated `.module.css.d.ts` files with the CSS. `npm run test:css` rejects stale declarations and unused classes.
 
 ## Verification

@@ -1,8 +1,8 @@
 import type { RefObject } from 'preact'
-import { Icon } from './Icon.tsx'
-import { IconName } from './Icon.const.ts'
+import { Icon } from '../Icon/Icon.tsx'
+import { IconName } from '../Icon/Icon.const.ts'
 import styles from './HelpDialog.module.css'
-import shared from '../assets/styles/Shared.module.css'
+import shared from '../../assets/styles/Shared.module.css'
 
 export function HelpDialog({ dialogRef }: { dialogRef: RefObject<HTMLDialogElement | null> }) {
   return (

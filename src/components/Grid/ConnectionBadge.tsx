@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks'
 import styles from './Grid.module.css'
-import { readRoute, type Route } from '../utils/connection.ts'
+import { readRoute, type Route } from './utils/connection.ts'
 
 export function ConnectionBadge({ connection }: { connection: RTCPeerConnection }) {
   const [{ route, rtt }, setRoute] = useState<Route>({ route: 'Connecting…' })
