@@ -1,8 +1,8 @@
 import { useRef } from 'preact/hooks'
-import { HelpIcon, LockIcon } from '../assets/icons.jsx'
-import twoDots from '../assets/two-dots.svg'
-import { HelpDialog } from './help-dialog.jsx'
-import { ThemePicker } from './theme-picker.jsx'
+import { HelpIcon, LockIcon } from '../assets/Icons.jsx'
+import twoDots from '../assets/TwoDots.svg'
+import { HelpDialog } from './HelpDialog.jsx'
+import { ThemePicker } from './ThemePicker.jsx'
 
 // The page around the home and join screens.
 export function Intro({ id, children }) {

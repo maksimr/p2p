@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { CameraIcon } from '../assets/icons.jsx'
-import { useSpeaker } from '../hooks/use-speaker.js'
+import { CameraIcon } from '../assets/Icons.jsx'
+import { useSpeaker } from '../hooks/useSpeaker.js'
 import { readRoute } from '../utils/connection.js'
 
 export function Grid({ people, rear, settings }) {
