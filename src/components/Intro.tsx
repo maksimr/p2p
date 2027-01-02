@@ -1,8 +1,7 @@
 import type { ComponentChildren } from 'preact'
 import { useRef } from 'preact/hooks'
-import { HelpIcon, LockIcon } from '../assets/Icons.tsx'
+import { Icon } from '../assets/Icon.tsx'
 import styles from './Intro.module.css'
-import twoDots from '../assets/TwoDots.svg'
 import { Header } from './Header.tsx'
 import { HelpDialog } from './HelpDialog.tsx'
 import { ThemePicker } from './ThemePicker.tsx'
@@ -14,16 +13,14 @@ export function Intro({ children }: { children: ComponentChildren }) {
     <>
       <Header>
         <button class={styles.help} aria-label="How it works" aria-haspopup="dialog" onClick={() => help.current!.showModal()}>
-          <HelpIcon />
+          <Icon name="help" />
           <span>How it works</span>
         </button>
         <ThemePicker iconOnly />
       </Header>
       <main class={styles.intro}>{children}</main>
-      <footer class={styles.footer}><LockIcon /> End-to-end encrypted</footer>
+      <footer class={styles.footer}><Icon name="lock" /> End-to-end encrypted</footer>
       <HelpDialog dialogRef={help} />
     </>
   )
 }
-
-export const Dots = () => <img class={styles.dots} src={twoDots} width="152" height="102" alt="" />

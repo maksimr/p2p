@@ -3,6 +3,7 @@ import stylistic from '@stylistic/eslint-plugin'
 import { defineConfig, globalIgnores } from 'eslint/config'
 import { importX } from 'eslint-plugin-import-x'
 import tseslint from 'typescript-eslint'
+import { oneComponentOrHook } from './scripts/eslint/react/oneComponentOrHook.ts'
 
 export default defineConfig(
   globalIgnores(['dist/', 'playwright-report/', 'test-results/', '**/*.module.css.d.ts']),
@@ -11,13 +12,14 @@ export default defineConfig(
   {
     files: ['**/*.{ts,tsx}'],
     extends: [tseslint.configs.recommended],
-    plugins: { 'import-x': importX },
+    plugins: { 'import-x': importX, local: { rules: { 'one-component-or-hook': oneComponentOrHook } } },
     settings: { 'import-x/extensions': ['.ts', '.tsx'] },
     rules: {
       '@typescript-eslint/consistent-type-imports': ['error', { fixStyle: 'inline-type-imports' }],
       '@typescript-eslint/no-unused-vars': ['error', { args: 'all' }],
       'import-x/extensions': ['error', 'ignorePackages', { checkTypeImports: true }],
       'import-x/no-unused-modules': ['error', { unusedExports: true, src: ['src', 'e2e', 'scripts'] }],
+      'local/one-component-or-hook': 'error',
     },
   },
   {

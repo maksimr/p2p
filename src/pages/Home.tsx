@@ -1,9 +1,10 @@
 import { useRef } from 'preact/hooks'
-import { ArrowIcon, CameraIcon, LinkIcon } from '../assets/Icons.tsx'
+import { Icon } from '../assets/Icon.tsx'
 import styles from './Home.module.css'
 import intro from '../components/Intro.module.css'
 import shared from '../assets/styles/Shared.module.css'
-import { Dots, Intro } from '../components/Intro.tsx'
+import { Dots } from '../components/Dots.tsx'
+import { Intro } from '../components/Intro.tsx'
 import { roomIdFromLink } from '../utils/invite.ts'
 
 type Props = {
@@ -28,11 +29,11 @@ export function Home({ start, error, setError }: Props) {
       <h1 class={styles.title}>Video calls, <span>peer to peer.</span></h1>
       <p class={intro.lead}>No accounts. No downloads.</p>
       <div class={intro.actions}>
-        <button class={shared.primary} onClick={() => start()}><CameraIcon /> Start a call</button>
+        <button class={shared.primary} onClick={() => start()}><Icon name="camera" /> Start a call</button>
         <form class={styles.paste} onSubmit={join}>
-          <LinkIcon />
+          <Icon name="link" />
           <input ref={invite} aria-label="Call link" placeholder="Paste a call link" type="url" required autocomplete="off" spellcheck={false} />
-          <button>Join <ArrowIcon /></button>
+          <button>Join <Icon name="arrow" /></button>
         </form>
         <p class={shared.message} role="alert">{error}</p>
       </div>

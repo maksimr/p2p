@@ -4,7 +4,7 @@ This is a browser-only video call app built with Preact, TypeScript, Vite and Tr
 
 ## Run locally
 
-Use Node.js 22.18 or newer and npm. CI uses Node 24.
+Use Node.js 22.18 or newer, except 23, and npm. CI uses Node 24.
 
 ```sh
 npm ci
@@ -24,6 +24,8 @@ Use localhost or HTTPS for camera and microphone access. To test two live feeds 
 ## TypeScript and styles
 
 Use explicit `.ts` and `.tsx` extensions for local imports and `import type` for types. Node runs the tests and scripts directly, so keep TypeScript syntax erasable.
+
+Put one component or one hook in each file, never both. `npm run test:lint` rejects a second one.
 
 Keep each `.module.css` beside its component. After adding, renaming or removing classes, run `npm run build:css` and commit the generated `.module.css.d.ts` files with the CSS. `npm run test:css` rejects stale declarations and unused classes.
 

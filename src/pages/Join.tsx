@@ -1,8 +1,9 @@
-import { CameraIcon, LinkIcon } from '../assets/Icons.tsx'
+import { Icon } from '../assets/Icon.tsx'
 import intro from '../components/Intro.module.css'
 import styles from './Join.module.css'
 import shared from '../assets/styles/Shared.module.css'
-import { Dots, Intro } from '../components/Intro.tsx'
+import { Dots } from '../components/Dots.tsx'
+import { Intro } from '../components/Intro.tsx'
 
 type Props = {
   id: string | null
@@ -14,7 +15,7 @@ export function Join({ id, start, error }: Props) {
   if (!id) {
     return (
       <Intro>
-        <LinkIcon off class={shared.roundIcon} />
+        <Icon name="link" off class={shared.roundIcon} />
         <h1>Incomplete link</h1>
         <p class={intro.lead}>Ask the host to send the full call link.<br />Then open it in your browser.</p>
         <div class={intro.actions}><a class={shared.primary} href="./">Back to home</a></div>
@@ -27,7 +28,7 @@ export function Join({ id, start, error }: Props) {
       <h1>Ready to join?</h1>
       <p class={intro.lead}>Only join if you trust the sender.<br />Allow camera and mic access if asked.</p>
       <div class={intro.actions}>
-        <button class={shared.primary} onClick={() => start(id)}><CameraIcon /> Join call</button>
+        <button class={shared.primary} onClick={() => start(id)}><Icon name="camera" /> Join call</button>
         <a class={styles.back} href="./">Back to home</a>
         <p class={shared.message} role="alert">{error}</p>
       </div>
