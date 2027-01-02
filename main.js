@@ -67,7 +67,42 @@ function startCall(id) {
   let guestNumber = 0
   let left = false
 
-  function updateCount() {
+  const grid = $('#grid')
+  let speakerTimer
+  $('#layout').onchange = updateLayout
+
+  function updateLayout() {
+    clearInterval(speakerTimer)
+    const layout = $('#layout input:checked').value
+    const guests = [...tiles.values()].filter(({ connection }) => connection)
+    grid.dataset.layout = guests.length ? layout : 'auto'
+    grid.style.setProperty('--columns', Math.ceil(Math.sqrt(tiles.size)))
+    grid.style.setProperty('--guests', guests.length)
+    if (left || !guests.length || (layout !== 'spotlight' && layout !== 'sidebar')) return
+
+    function followSpeaker() {
+      const current = grid.querySelector('.speaker')
+      let speaker = current ?? guests[0].tile
+      let loudest = 0.02 // Keep the last speaker during pauses and background noise.
+      for (const { tile, connection } of guests) {
+        const audio = connection.getReceivers().find(r => r.track.kind === 'audio')
+        const level = audio?.getSynchronizationSources?.()[0]?.audioLevel
+        if (level > loudest) {
+          speaker = tile
+          loudest = level
+        }
+      }
+      if (speaker === current) return
+      current?.classList.remove('speaker')
+      speaker.classList.add('speaker')
+    }
+
+    followSpeaker()
+    if (guests.length > 1) speakerTimer = setInterval(followSpeaker, 1200)
+  }
+
+  function updateParticipants() {
+    updateLayout()
     $('#count').textContent = tiles.size === 1
       ? 'Just you here. Share the call link to invite others.'
       : `${tiles.size} people in the call`
@@ -75,7 +110,7 @@ function startCall(id) {
 
   const indicators = $('#show-connections')
   let statsTimer
-  $('#show-names').onchange = event => $('#grid').classList.toggle('show-names', event.target.checked)
+  $('#show-names').onchange = event => grid.classList.toggle('show-names', event.target.checked)
   indicators.onchange = () => {
     clearInterval(statsTimer)
     updateBadges()
@@ -131,9 +166,9 @@ function startCall(id) {
     }
     const badge = tile.querySelector('.connection')
     tiles.set(id, { tile, show, connection, badge })
-    $('#grid').append(tile)
+    grid.append(tile)
     if (connection) updateConnection(connection, badge)
-    updateCount()
+    updateParticipants()
   }
 
   addTile('self', 'You')
@@ -166,7 +201,7 @@ function startCall(id) {
     receivers.delete(peerId)
     tiles.get(peerId)?.tile.remove()
     tiles.delete(peerId)
-    updateCount()
+    updateParticipants()
   })
   room.onError(({ code }) => {
     if (code === 'relay-failed') notice.textContent = 'Could not reach the public relays. Check your connection and reload.'
@@ -234,6 +269,7 @@ function startCall(id) {
   function disconnect() {
     left = true
     clearInterval(statsTimer)
+    clearInterval(speakerTimer)
     local.getTracks().forEach(track => track.stop())
     return room.leave()
   }
