@@ -1,5 +1,6 @@
 import { useRef } from 'preact/hooks'
-import { Icon } from '../assets/Icon.tsx'
+import { Icon } from '../components/Icon.tsx'
+import { IconName } from '../components/Icon.const.ts'
 import styles from './Home.module.css'
 import intro from '../components/Intro.module.css'
 import shared from '../assets/styles/Shared.module.css'
@@ -29,11 +30,11 @@ export function Home({ start, error, setError }: Props) {
       <h1 class={styles.title}>Video calls, <span>peer to peer.</span></h1>
       <p class={intro.lead}>No accounts. No downloads.</p>
       <div class={intro.actions}>
-        <button class={shared.primary} onClick={() => start()}><Icon name="camera" /> Start a call</button>
+        <button class={shared.primary} onClick={() => start()}><Icon name={IconName.Camera} /> Start a call</button>
         <form class={styles.paste} onSubmit={join}>
-          <Icon name="link" />
+          <Icon name={IconName.Link} />
           <input ref={invite} aria-label="Call link" placeholder="Paste a call link" type="url" required autocomplete="off" spellcheck={false} />
-          <button>Join <Icon name="arrow" /></button>
+          <button>Join <Icon name={IconName.Arrow} /></button>
         </form>
         <p class={shared.message} role="alert">{error}</p>
       </div>

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { Icon } from '../assets/Icon.tsx'
+import { Icon } from './Icon.tsx'
+import { IconName } from './Icon.const.ts'
 import styles from './Grid.module.css'
 import shared from '../assets/styles/Shared.module.css'
 import type { Person } from '../services/session.ts'
@@ -20,7 +21,7 @@ export function Tile({ person, speaking, settings }: { person: Person; speaking:
 
   return (
     <figure class={`${styles.tile} ${speaking ? styles.speaker : ''}`}>
-      {!video && <Icon name="camera" off class={`${shared.roundIcon} ${styles.off}`} label="Video off" />}
+      {!video && <Icon name={IconName.Camera} off class={`${shared.roundIcon} ${styles.off}`} label="Video off" />}
       <video autoplay playsInline muted={!connection} hidden={!video} aria-label={label} ref={player} onPlaying={() => setNeedsPlay(false)} />
       {needsPlay && <button class={shared.primary} onClick={() => player.current!.play()}>Play video and audio</button>}
       {settings.connections && connection && <ConnectionBadge connection={connection} />}

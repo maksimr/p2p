@@ -16,15 +16,16 @@ function filesIn(folder, ...extensions) {
   return `${folder}[^/]+[.](${suffix})$`
 }
 
-const viewFiles = ['tsx', 'spec.ts', 'module.css', 'module.css.d.ts']
+const viewFiles = ['tsx', 'test.ts', 'module.css', 'module.css.d.ts']
 const allowedFiles = [
   main,
   filesIn(pages, ...viewFiles),
-  filesIn(components, ...viewFiles),
+  filesIn(components, ...viewFiles, 'const.ts'),
   '^src/hooks/use[A-Z][^/]*[.]ts$', // Hook names start with use, as in useSpeaker.ts.
   filesIn(services, 'ts'),
   filesIn(utils, 'ts'),
-  filesIn(assets, 'tsx', 'spec.ts', 'svg'),
+  filesIn(assets, 'svg'),
+  filesIn('^src/assets/icons/', 'svg'),
   filesIn('^src/assets/styles/', 'css', 'css.d.ts'),
 
   filesIn(e2e, 'ts'),
@@ -54,7 +55,6 @@ export default {
     allowImports(hooks, hooks),
     allowImports(services, services),
     allowImports(utils, utils),
-    allowImports(assets, assets),
 
     // A page can import its own stylesheet, but not another page or its styles.
     allowImports('^src/pages/([^/]+)[.]tsx$', '^src/pages/$1[.]module[.]css$'),
