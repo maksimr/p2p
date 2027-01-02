@@ -2,7 +2,7 @@
 
 ## Run locally
 
-Use Node.js 22.18+ and npm.
+Use Node.js 22.18+, except 23, and npm.
 
 ```sh
 npm ci

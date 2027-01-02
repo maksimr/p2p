@@ -4,7 +4,7 @@ This is a browser-only video call app built with Preact, TypeScript, Vite and Tr
 
 ## Run locally
 
-Use Node.js 22.18 or newer and npm. CI uses Node 24.
+Use Node.js 22.18 or newer, except 23, and npm. CI uses Node 24.
 
 ```sh
 npm ci
