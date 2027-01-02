@@ -23,6 +23,12 @@ export default defineConfig(
     },
   },
   {
+    files: ['**/*.spec.*'],
+    rules: {
+      'no-restricted-syntax': ['error', { selector: 'Program', message: 'Name test files *.test.ts instead of *.spec.*.' }],
+    },
+  },
+  {
     linterOptions: { noInlineConfig: true },
     rules: {
       '@stylistic/arrow-parens': ['error', 'as-needed'],

@@ -38,7 +38,7 @@ const allowedFiles = [
 ]
 
 // $1 keeps the same folder and base name, e.g. invite.test.ts imports invite.ts.
-const unitTest = '^(.+)[.]test[.]tsx?$'
+const unitTest = '^((?:src|scripts)/.+)[.]test[.]tsx?$'
 const testedModule = '^$1[.]tsx?$'
 
 function allowImports(from, to) {
