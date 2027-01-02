@@ -89,7 +89,9 @@ header {
 .logo::after { content: '.'; color: var(--blue); margin-left: .05em; }
 #help { font-weight: 580; }
 #help svg, .secure, .broken { display: none; }
-footer { padding: 2rem 1rem; color: var(--muted); font-size: .94rem; }
+footer { flex-wrap: wrap; padding: 2rem 1rem; color: var(--muted); font-size: .94rem; }
+footer label { margin-inline: .75rem; font-size: 1rem; } /* iOS zooms in on selects under 16px. */
+select { min-height: 44px; border: 0; background: transparent; cursor: pointer; }
 
 /* Home and invitations */
 #home {
@@ -190,7 +192,7 @@ figure {
 .alone figure { background: var(--pale); }
 .alone .off { background: light-dark(#dae4ff, #2c3a66); color: var(--blue); }
 video { position: absolute; width: 100%; height: 100%; object-fit: cover; background: inherit; }
-figure:first-child video { transform: scaleX(-1); }
+#grid:not(.rear) figure:first-child video { transform: scaleX(-1); }
 figure button { position: absolute; }
 figcaption, .connection { position: absolute; background: #172335db; padding: .3em .7em; border-radius: .7em; }
 #grid:not(.show-names) figcaption { display: none; }
@@ -218,7 +220,6 @@ h3 { font-size: 1.2rem; line-height: 1.25; }
 #settings form { display: grid; gap: .75rem; margin-top: 1.75rem; }
 #settings :where(label) { display: flex; align-items: center; justify-content: space-between; gap: .6rem; min-height: 44px; cursor: pointer; font-size: 1.1rem; }
 #settings input { cursor: pointer; margin: 0; }
-#settings select { min-height: 44px; border: 0; background: transparent; cursor: pointer; }
 #settings button { margin-top: .5rem; }
 #layout { min-width: 0; margin: 0 0 .5rem; padding: 0; border: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: .75rem; }
 #layout legend { padding: 0; margin-bottom: .75rem; font-weight: 650; font-size: 1.125rem; }

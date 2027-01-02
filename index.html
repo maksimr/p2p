@@ -47,6 +47,13 @@
     <footer>
       <svg viewBox="0 0 24 24" aria-hidden="true"><g id="lock"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v1"/></g></svg>
       End-to-end encrypted
+      <label>Theme
+        <select id="theme">
+          <option value="light dark">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
     </footer>
 
     <main id="call" hidden aria-label="Video call">
@@ -73,6 +80,9 @@
         </button>
         <button id="video" aria-label="Camera" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#camera"/><path class="slash" d="M2 2l20 20"/></svg>
+        </button>
+        <button id="flip" aria-label="Switch to back camera" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 0 1 15-5l3 3m0-6v6h-6M21 13a9 9 0 0 1-15 5l-3-3m0 6v-6h6"/></svg>
         </button>
         <button id="open-settings" aria-label="Settings" aria-haspopup="dialog" title="Settings">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.1m6.9 0h.1m6.9 0h.1" stroke-width="3.5"/></svg>
@@ -117,13 +127,6 @@
         </fieldset>
         <label>Show names <input id="show-names" type="checkbox" role="switch"></label>
         <label>Show connection indicators <input id="show-connections" type="checkbox" role="switch"></label>
-        <label>Theme
-          <select id="theme">
-            <option value="light dark">System</option>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-          </select>
-        </label>
         <button class="primary">Done</button>
       </form>
     </dialog>

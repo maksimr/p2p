@@ -22,7 +22,8 @@ test('invites and device recovery fit phone and tablet screens', async ({ contex
   await page.getByRole('button', { name: 'Join call' }).click()
   await expect(page.getByText('Mic and camera off')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Copy link' })).toBeVisible()
-  await page.getByRole('button', { name: 'Camera' }).click()
+  await page.getByRole('button', { name: 'Camera', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Switch to back camera' })).toBeHidden()
   await expect(page.getByText('Just you here')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Copy call link' })).toBeVisible()
   for (const [width, height] of [[320, 568], [900, 636]]) {
@@ -35,17 +36,10 @@ test('invites and device recovery fit phone and tablet screens', async ({ contex
   }
 })
 
-test('theme follows the system until changed in settings', async ({ context, page }) => {
+test('theme follows the system until changed at home or in a call', async ({ context, page }) => {
   await context.routeWebSocket(/^wss:/, () => {})
   const root = page.locator('html')
-  const chooseTheme = async name => {
-    await page.getByRole('button', { name: 'Start a call' }).click()
-    await page.getByRole('button', { name: 'Settings' }).click()
-    await page.getByLabel('Theme').selectOption(name)
-    await page.getByText('Done', { exact: true }).click()
-    await page.getByRole('button', { name: 'Leave' }).click()
-    await expect(page.getByRole('button', { name: 'Start a call' })).toBeVisible()
-  }
+  const theme = page.getByLabel('Theme')
   const light = 'rgb(255, 255, 255)'
   const dark = 'rgb(17, 20, 29)'
 
@@ -55,12 +49,20 @@ test('theme follows the system until changed in settings', async ({ context, pag
   await page.emulateMedia({ colorScheme: 'dark' })
   await expect(root).toHaveCSS('background-color', dark)
 
-  await chooseTheme('Light')
+  await theme.selectOption('Light')
+  await page.reload()
   await expect(root).toHaveCSS('background-color', light)
+
   await page.emulateMedia({ colorScheme: 'light' })
-  await chooseTheme('Dark')
+  await page.getByRole('button', { name: 'Start a call' }).click()
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await expect(theme).toHaveValue('light')
+  await theme.selectOption('Dark')
+  await page.getByText('Done', { exact: true }).click()
+  await page.getByRole('button', { name: 'Leave' }).click()
+  await expect(page.getByRole('button', { name: 'Start a call' })).toBeVisible()
   await expect(root).toHaveCSS('background-color', dark)
-  await chooseTheme('System')
+  await theme.selectOption('System')
   await expect(root).toHaveCSS('background-color', light)
 })
 
@@ -100,6 +102,20 @@ test('three people can join by link, mute, stop video and leave', async ({ conte
   })
 
   await page.goto('/')
+  // Simulate a phone with a lower-resolution rear camera using Chromium's real capture tracks.
+  await page.evaluate(() => {
+    const devices = navigator.mediaDevices
+    const capture = devices.getUserMedia.bind(devices)
+    devices.enumerateDevices = async () => [{ kind: 'videoinput' }, { kind: 'videoinput' }]
+    devices.getUserMedia = async ({ audio, video }) => {
+      const facing = video?.facingMode?.exact ?? video?.facingMode
+      const rear = facing === 'environment'
+      const stream = await capture({ audio, video: video && { width: rear ? 320 : 640, height: rear ? 240 : 480 } })
+      const [track] = stream.getVideoTracks()
+      if (track) track.getSettings = () => ({ facingMode: facing })
+      return stream
+    }
+  })
   await page.getByRole('button', { name: 'Start a call' }).click()
   await expect(page.locator('#audio')).toHaveAttribute('aria-pressed', 'true')
   await context.grantPermissions(['camera', 'microphone', 'clipboard-read', 'clipboard-write'])
@@ -176,8 +192,20 @@ test('three people can join by link, mute, stop video and leave', async ({ conte
   await page.getByLabel('Microphone').click()
   await expect(second.getByText(/Muted/)).toBeVisible()
 
-  // Safari mutes the first tab's capture tracks when a second tab starts capturing.
   const preview = page.locator('video').first()
+  const camera = page.getByRole('button', { name: 'Camera', exact: true })
+  const flip = page.getByRole('button', { name: 'Switch to back camera' })
+  await flip.click()
+  await expect(preview).toHaveCSS('transform', 'none')
+  for (const guest of [second, third]) {
+    await expect.poll(() => guest.locator('video').evaluateAll(videos => videos.some(v => v.videoWidth === 320))).toBe(true)
+  }
+  await expect(page.getByLabel('Microphone')).toHaveAttribute('aria-pressed', 'false')
+  await page.getByRole('button', { name: 'Switch to front camera' }).click()
+  await expect(preview).not.toHaveCSS('transform', 'none')
+  await expect(flip).toBeEnabled()
+
+  // Safari mutes the first tab's capture tracks when a second tab starts capturing.
   const interrupt = muted => preview.evaluate((video, muted) => {
     const [camera] = video.srcObject.getVideoTracks()
     Object.defineProperty(camera, 'muted', { configurable: true, value: muted })
@@ -193,12 +221,13 @@ test('three people can join by link, mute, stop video and leave', async ({ conte
   await expect(third.locator('video:visible')).toHaveCount(3)
 
   await interrupt(true)
-  await page.getByLabel('Camera').click()
+  await camera.click()
   await expect(preview).toBeVisible()
   await expect(preview.evaluate(v => v.srcObject.getVideoTracks().length)).resolves.toBe(1)
   await expect(page.getByLabel('Microphone')).toHaveAttribute('aria-pressed', 'false')
   await expect(third.locator('video:visible')).toHaveCount(3)
-  await page.getByLabel('Camera').click()
+  await camera.click()
+  await expect(flip).toBeDisabled()
   await expect(third.locator('video:visible')).toHaveCount(2)
   await expect(page.locator('video').first().evaluate(v => v.srcObject.getTracks().every(t => !t.enabled))).resolves.toBe(true)
   await page.getByRole('button', { name: 'Leave' }).click()
