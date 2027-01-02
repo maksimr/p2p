@@ -1,6 +1,6 @@
 # p2p
 
-A small group video call app built with [Trystero](https://github.com/dmotz/trystero) and WebRTC. No account or signaling server to run.
+A small group video call app built with [Preact](https://preactjs.com/), [Trystero](https://github.com/dmotz/trystero) and WebRTC. No account or signaling server to run.
 
 ## Run locally
 

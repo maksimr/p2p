@@ -1,0 +1,26 @@
+import { CameraIcon, LinkIcon, LockIcon } from './icons.jsx'
+
+export function HelpDialog({ dialogRef }) {
+  return (
+    <dialog id="help-dialog" aria-labelledby="about" ref={dialogRef}>
+      <h2 id="about">How it works</h2>
+      <section>
+        <LinkIcon />
+        <h3>Share your link privately</h3>
+        <p>Start a call and copy the link. Anyone with it can join, so send it only to people you trust.</p>
+      </section>
+      <section>
+        <CameraIcon />
+        <h3>Choose what to share</h3>
+        <p>Your camera and mic can start when you join. Turn either off at any time.</p>
+      </section>
+      <section>
+        <LockIcon />
+        <h3>Encrypted calls</h3>
+        <p>Calls connect directly when possible. A relay may forward the call but can’t hear or see it. Participants and the relay can see your IP address.</p>
+      </section>
+      <a href="https://github.com/maksimr/p2p">GitHub ↗</a>
+      <form method="dialog"><button class="primary" autofocus>Got it</button></form>
+    </dialog>
+  )
+}
