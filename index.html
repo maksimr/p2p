@@ -9,9 +9,9 @@
       document.querySelector('meta[name=color-scheme]').content = localStorage.getItem('p2p-theme') ?? 'light dark'
     </script>
     <title>p2p · Group video calls</title>
-    <link rel="icon" href="./two-dots.svg">
-    <link rel="stylesheet" href="./style.css">
-    <script type="module" src="./main.js"></script>
+    <link rel="icon" href="/two-dots.svg">
+    <link rel="stylesheet" href="./src/style.css">
+    <script type="module" src="./src/main.js"></script>
   </head>
   <body>
     <header>
@@ -34,7 +34,7 @@
     </header>
 
     <main id="home">
-      <img class="dots" src="./two-dots.svg" width="152" height="102" alt="">
+      <img class="dots" src="/two-dots.svg" width="152" height="102" alt="">
       <svg class="broken" viewBox="0 0 24 24" aria-hidden="true"><use href="#link"/><path class="slash" d="M2 2l20 20"/></svg>
       <h1>Video calls, <span>peer to peer.</span></h1>
       <p id="intro">No accounts. No downloads.</p>
