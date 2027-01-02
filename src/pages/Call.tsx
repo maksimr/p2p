@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { CameraIcon, FlipIcon, LeaveIcon, LockIcon, MicrophoneIcon, MoreIcon } from '../assets/Icons.tsx'
+import { Icon } from '../assets/Icon.tsx'
 import styles from './Call.module.css'
 import shared from '../assets/styles/Shared.module.css'
 import { CopyLink } from '../components/CopyLink.tsx'
@@ -25,7 +25,7 @@ export function Call({ call }: { call: CallSession }) {
       <Header>
         <p class={styles.count} role="status"><span>{call.people.length}</span><span class={styles.srOnly}> in the call</span></p>
         {waiting
-          ? <LockIcon class={styles.secure} label="End-to-end encrypted" />
+          ? <Icon name="lock" class={styles.secure} label="End-to-end encrypted" />
           : <CopyLink label="Copy link" onFail={copyFailed} />}
       </Header>
 
@@ -52,18 +52,18 @@ export function Call({ call }: { call: CallSession }) {
         <p class={shared.message} role="alert">{call.notice}</p>
         <div class={styles.controls}>
           <button aria-label="Microphone" aria-pressed={call.audio === 'on'} disabled={call.capturing.includes('audio')} onClick={() => call.toggle('audio')}>
-            <MicrophoneIcon off={call.audio !== 'on'} />
+            <Icon name="microphone" off={call.audio !== 'on'} />
           </button>
           <button aria-label="Camera" aria-pressed={call.video === 'on'} disabled={call.capturing.includes('video')} onClick={() => call.toggle('video')}>
-            <CameraIcon off={call.video !== 'on'} />
+            <Icon name="camera" off={call.video !== 'on'} />
           </button>
           {call.canSwitchCamera && (
             <button aria-label={flipLabel} title={flipLabel} disabled={call.video !== 'on' || call.capturing.includes('video')} onClick={call.switchCamera}>
-              <FlipIcon />
+              <Icon name="flip" />
             </button>
           )}
-          <button aria-label="Settings" aria-haspopup="dialog" title="Settings" onClick={() => settingsDialog.current!.showModal()}><MoreIcon /></button>
-          <button class={styles.leave} aria-label="Leave" title="Leave" onClick={call.leave}><LeaveIcon /></button>
+          <button aria-label="Settings" aria-haspopup="dialog" title="Settings" onClick={() => settingsDialog.current!.showModal()}><Icon name="more" /></button>
+          <button class={styles.leave} aria-label="Leave" title="Leave" onClick={call.leave}><Icon name="leave" /></button>
         </div>
       </main>
 

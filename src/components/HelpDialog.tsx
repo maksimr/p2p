@@ -1,5 +1,5 @@
 import type { RefObject } from 'preact'
-import { CameraIcon, LinkIcon, LockIcon } from '../assets/Icons.tsx'
+import { Icon } from '../assets/Icon.tsx'
 import styles from './HelpDialog.module.css'
 import shared from '../assets/styles/Shared.module.css'
 
@@ -8,17 +8,17 @@ export function HelpDialog({ dialogRef }: { dialogRef: RefObject<HTMLDialogEleme
     <dialog class={styles.help} aria-labelledby="about" ref={dialogRef}>
       <h2 id="about">How it works</h2>
       <section>
-        <LinkIcon />
+        <Icon name="link" />
         <h3>Share your link privately</h3>
         <p>Start a call and copy the link. Anyone with it can join, so send it only to people you trust.</p>
       </section>
       <section>
-        <CameraIcon />
+        <Icon name="camera" />
         <h3>Choose what to share</h3>
         <p>Your camera and mic can start when you join. Turn either off at any time.</p>
       </section>
       <section>
-        <LockIcon />
+        <Icon name="lock" />
         <h3>Encrypted calls</h3>
         <p>Calls connect directly when possible. A relay may forward the call but can’t hear or see it. Participants and the relay can see your IP address.</p>
       </section>

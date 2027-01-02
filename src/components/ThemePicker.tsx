@@ -1,5 +1,5 @@
 import type { TargetedEvent } from 'preact'
-import { ThemeIcon } from '../assets/Icons.tsx'
+import { Icon } from '../assets/Icon.tsx'
 import styles from './ThemePicker.module.css'
 
 const colorScheme = document.querySelector<HTMLMetaElement>('meta[name=color-scheme]')!
@@ -12,7 +12,7 @@ function changeTheme({ currentTarget }: TargetedEvent<HTMLSelectElement>) {
 export function ThemePicker({ iconOnly }: { iconOnly?: boolean }) {
   return (
     <label for="theme" class={iconOnly ? styles.iconOnly : undefined}>
-      {iconOnly && <ThemeIcon />}
+      {iconOnly && <Icon name="theme" />}
       <span>Theme</span>
       <select id="theme" class={styles.select} title="Theme" value={colorScheme.content} onChange={changeTheme}>
         <option value="light dark">System</option>
