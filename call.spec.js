@@ -53,6 +53,8 @@ test('three people can join by link, mute, stop video and leave', async ({ conte
   await second.goto(link)
   await expect(second.locator('video')).toHaveCount(0)
   await second.getByText('Join call', { exact: true }).click()
+  const self = page.locator('figure').first()
+  await expect(self).toHaveCSS('position', 'absolute')
   const third = await context.newPage()
   await third.goto('/')
   await third.getByLabel('Call link', { exact: true }).fill(page.url())
@@ -78,6 +80,26 @@ test('three people can join by link, mute, stop video and leave', async ({ conte
       expect.stringMatching(/^turns:.*:443\?transport=tcp$/),
     ]))
   }
+  await expect(self).toHaveCSS('position', 'relative')
+  const chooseLayout = async name => {
+    await settings(page).click()
+    await page.getByRole('radio', { name }).check()
+    await page.getByText('Done', { exact: true }).click()
+  }
+  await chooseLayout('Spotlight')
+  await expect(page.locator('figure:visible')).toHaveCount(1)
+  await expect(self).toBeHidden()
+  await expect(second.locator('figure:visible')).toHaveCount(3)
+  await expect(page.locator('video').evaluateAll(videos => videos.every(v => !v.paused))).resolves.toBe(true)
+
+  await chooseLayout('Sidebar')
+  await expect(page.locator('figure:visible')).toHaveCount(3)
+  const widths = () => page.locator('figure').evaluateAll(tiles => tiles.map(tile => tile.clientWidth))
+  const [previewWidth, ...guests] = await widths()
+  expect(Math.max(...guests)).toBeGreaterThan(previewWidth)
+  await chooseLayout('Tiled')
+  expect(new Set(await widths()).size).toBe(1)
+
   await settings(second).click()
   await second.getByLabel('Show names').check()
   await second.getByLabel('Show connection indicators').uncheck()
