@@ -1,7 +1,7 @@
 import { joinRoom } from 'trystero'
-import { themePicker } from '../../components/theme-picker.js'
-import { readRoute } from '../../lib/connection.js'
 import { $ } from '../../lib/dom.js'
+import { addTile, removeTile, setRearCamera, showStream, stopGrid, tileCount } from './grid.js'
+import { setUpSettings } from './settings.js'
 
 export function startCall(id) {
   const room = joinRoom({
@@ -23,13 +23,11 @@ export function startCall(id) {
   history.replaceState(null, '', '#' + id)
   $('footer').hidden = $('#help').hidden = true
   $('#count').hidden = false
-  $('#open-settings').onclick = () => $('#settings').showModal()
-  $('#settings .primary').before(themePicker)
+  setUpSettings()
   const copy = $('#copy')
   copy.focus()
 
   const local = new MediaStream()
-  const tiles = new Map()
   const receivers = new Set()
   const notice = $('#notice')
   const controls = { audio: $('#audio'), video: $('#video') }
@@ -37,42 +35,6 @@ export function startCall(id) {
   const camera = { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }
   let guestNumber = 0
   let left = false
-
-  const grid = $('#grid')
-  let speakerTimer
-  $('#layout').onchange = updateLayout
-
-  function updateLayout() {
-    clearInterval(speakerTimer)
-    const guests = [...tiles.values()].filter(({ connection }) => connection)
-    let layout = $('#layout input:checked').value
-    if (!guests.length) layout = 'auto'
-    if (layout === 'auto' && guests.length > 1) layout = 'sidebar'
-    grid.dataset.layout = layout
-    grid.style.setProperty('--columns', Math.ceil(Math.sqrt(tiles.size)))
-    grid.style.setProperty('--guests', guests.length)
-    if (left || !guests.length || (layout !== 'spotlight' && layout !== 'sidebar')) return
-
-    function followSpeaker() {
-      const current = grid.querySelector('.speaker')
-      let speaker = current ?? guests[0].tile
-      let loudest = 0.02 // Keep the last speaker during pauses and background noise.
-      for (const { tile, connection } of guests) {
-        const audio = connection.getReceivers().find(r => r.track.kind === 'audio')
-        const level = audio?.getSynchronizationSources?.()[0]?.audioLevel
-        if (level > loudest) {
-          speaker = tile
-          loudest = level
-        }
-      }
-      if (speaker === current) return
-      current?.classList.remove('speaker')
-      speaker.classList.add('speaker')
-    }
-
-    followSpeaker()
-    if (guests.length > 1) speakerTimer = setInterval(followSpeaker, 1200)
-  }
 
   let copyTimer
   function resetCopy() {
@@ -94,7 +56,7 @@ export function startCall(id) {
 
   let blocked = false
   function updateInvite() {
-    const alone = tiles.size === 1
+    const alone = tileCount() === 1
     $('#call').classList.toggle('alone', alone)
     $('#permissions').hidden = !alone || !blocked
     const waiting = $('#waiting')
@@ -108,64 +70,16 @@ export function startCall(id) {
   }
 
   function updateParticipants() {
-    updateLayout()
-    $('#count span').textContent = tiles.size
+    $('#count span').textContent = tileCount()
     updateInvite()
   }
 
-  const indicators = $('#show-connections')
-  let statsTimer
-  $('#show-names').onchange = event => grid.classList.toggle('show-names', event.target.checked)
-  indicators.onchange = () => {
-    clearInterval(statsTimer)
-    updateBadges()
-    if (indicators.checked) statsTimer = setInterval(updateBadges, 3000)
-  }
-
-  function updateBadges() {
-    for (const { connection, badge } of tiles.values()) {
-      if (connection) updateConnection(connection, badge)
-    }
-  }
-
-  async function updateConnection(connection, badge) {
-    badge.hidden = !indicators.checked
-    if (badge.hidden) return
-    const { route, rtt } = await readRoute(connection)
-    badge.dataset.route = route
-    badge.textContent = Number.isFinite(rtt) ? `${route} · ${Math.round(rtt * 1000)} ms` : route
-  }
-
-  function addTile(id, label, connection) {
-    // iOS 27 never paints streams in a <video> made by template cloneNode(): https://webkit.org/b/323213
-    const tile = document.importNode($('#tile').content.firstElementChild, true)
-    const video = tile.querySelector('video')
-    const play = tile.querySelector('button')
-    const caption = tile.querySelector('figcaption')
-    video.setAttribute('aria-label', label)
-    video.muted = id === 'self'
-    video.hidden = true
-    caption.textContent = label
-    play.onclick = () => video.play()
-    video.onplaying = () => { play.hidden = true }
-
-    function show(stream, state) {
-      caption.textContent = state?.audio ? label : `${label} · Muted`
-      video.hidden = !state?.video
-      if (video.srcObject !== stream) video.srcObject = stream
-      if (stream.active && video.paused) video.play().catch(() => { play.hidden = false })
-    }
-    const badge = tile.querySelector('.connection')
-    tiles.set(id, { tile, show, connection, badge })
-    grid.append(tile)
-    if (connection) updateConnection(connection, badge)
-    updateParticipants()
-  }
-
   addTile('self', 'You')
+  updateParticipants()
   room.onPeerJoin(async ({ peerId }) => {
     const { connection } = room.getPeers()[peerId]
     addTile(peerId, `Guest ${++guestNumber}`, connection)
+    updateParticipants()
 
     // Let the data-channel answerer offer media first. Simultaneous offers can mute Safari tracks.
     if (connection.localDescription.type === 'answer') {
@@ -187,11 +101,10 @@ export function startCall(id) {
       if (local.active) share(peerId)
     }
   })
-  room.onPeerStream((stream, { peerId, metadata }) => tiles.get(peerId)?.show(stream, metadata))
+  room.onPeerStream((stream, { peerId, metadata }) => showStream(peerId, stream, metadata))
   room.onPeerLeave(({ peerId }) => {
     receivers.delete(peerId)
-    tiles.get(peerId)?.tile.remove()
-    tiles.delete(peerId)
+    removeTile(peerId)
     updateParticipants()
   })
   room.onError(({ code }) => {
@@ -214,7 +127,7 @@ export function startCall(id) {
     $('#interruption').textContent = paused.length
       ? `Capture paused. Another tab may be using your devices. Select ${paused.join(' and ')} to resume here.`
       : ''
-    tiles.get('self').show(local, metadata)
+    showStream('self', local, metadata)
     if (!receivers.size) return
     room.addStream(local, { target: target ?? [...receivers], metadata }).catch(() => {
       notice.textContent = 'Could not share your media. Leave and rejoin to retry.'
@@ -256,7 +169,7 @@ export function startCall(id) {
         if (track.kind === 'video') {
           camera.facingMode = track.getSettings().facingMode || camera.facingMode
           const rear = camera.facingMode === 'environment'
-          grid.classList.toggle('rear', rear)
+          setRearCamera(rear)
           flip.title = flip.ariaLabel = rear ? 'Switch to front camera' : 'Switch to back camera'
           navigator.mediaDevices.enumerateDevices().then(devices => {
             flip.hidden = devices.filter(device => device.kind === 'videoinput').length < 2
@@ -276,7 +189,7 @@ export function startCall(id) {
         share()
       }
       blocked = !local.active
-      if (!blocked || tiles.size > 1) notice.textContent = 'Check your device permissions. Use the mic or camera button to try again.'
+      if (!blocked || tileCount() > 1) notice.textContent = 'Check your device permissions. Use the mic or camera button to try again.'
     } finally {
       updateInvite()
       for (const kind of Object.keys(constraints)) controls[kind].disabled = false
@@ -297,8 +210,7 @@ export function startCall(id) {
 
   function disconnect() {
     left = true
-    clearInterval(statsTimer)
-    clearInterval(speakerTimer)
+    stopGrid()
     local.getTracks().forEach(track => track.stop())
     return room.leave()
   }
