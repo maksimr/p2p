@@ -36,4 +36,6 @@ npx playwright install chromium --only-shell
 npm test
 ```
 
+`npm test` runs the unit tests next to the code in `src/`, then the browser tests in `e2e/`.
+
 The Playwright test connects three Chromium tabs with simulated cameras and microphones. It handles Nostr messages in memory and uses real WebRTC connections between tabs.

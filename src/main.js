@@ -1,9 +1,7 @@
 import { joinRoom } from 'trystero'
-
-const $ = selector => document.querySelector(selector)
-function roomId(hash) {
-  return /^#[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(hash) ? hash.slice(1) : null
-}
+import { readRoute } from './lib/connection.js'
+import { $ } from './lib/dom.js'
+import { roomId, roomIdFromLink } from './lib/invite.js'
 
 const invited = roomId(location.hash)
 
@@ -34,9 +32,8 @@ if (location.hash) {
 $('#start').onclick = () => startCall(invited)
 $('#join').onsubmit = event => {
   event.preventDefault()
-  const url = new URL($('#invite').value)
-  const id = roomId(url.hash)
-  if (!id || url.origin !== location.origin || url.pathname !== location.pathname) {
+  const id = roomIdFromLink($('#invite').value, location)
+  if (!id) {
     $('#error').textContent = 'Paste a complete call link from this site.'
     return
   }
@@ -175,24 +172,9 @@ function startCall(id) {
   async function updateConnection(connection, badge) {
     badge.hidden = !indicators.checked
     if (badge.hidden) return
-    const stats = await connection.getStats().catch(() => new Map())
-    const reports = [...stats.values()]
-    const transport = reports.find(s => s.type === 'transport' && s.selectedCandidatePairId)
-    const pair = stats.get(transport?.selectedCandidatePairId)
-      ?? reports.find(s => s.type === 'candidate-pair' && s.selected) // Firefox
-    const localType = stats.get(pair?.localCandidateId)?.candidateType
-    const remoteType = stats.get(pair?.remoteCandidateId)?.candidateType
-
-    let route = 'Unknown'
-    if (connection.connectionState !== 'connected') route = 'Connecting…'
-    else if (localType === 'relay' || remoteType === 'relay') route = 'TURN'
-    else if (localType && remoteType) route = 'Direct'
-
+    const { route, rtt } = await readRoute(connection)
     badge.dataset.route = route
-    const rtt = pair?.currentRoundTripTime
-    badge.textContent = Number.isFinite(rtt) && connection.connectionState === 'connected'
-      ? `${route} · ${Math.round(rtt * 1000)} ms`
-      : route
+    badge.textContent = Number.isFinite(rtt) ? `${route} · ${Math.round(rtt * 1000)} ms` : route
   }
 
   function addTile(id, label, connection) {
