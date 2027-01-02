@@ -1,0 +1,10 @@
+.small { color: var(--blue); }
+.large { max-width: 21rem; margin: 2rem auto 0; }
+.small[data-copied], .large[data-copied], .large[data-copied]:hover { background: light-dark(#dcf7ed, #12392c); color: light-dark(#05724f, #7be0b8); }
+
+@media (max-width: 44rem) {
+  .small { margin-right: -.5rem; }
+}
+@media (max-height: 38rem) {
+  .large { margin-top: 1rem; }
+}

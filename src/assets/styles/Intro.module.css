@@ -1,24 +1,38 @@
-/* Centered picture, heading and actions, used by home and join. */
+.help { margin-left: auto; margin-right: .5rem; font-weight: 580; }
+.help svg { display: none; }
+
 .intro {
   width: 100%;
   padding: 1.25rem 1.5rem 2rem;
   margin: auto;
   text-align: center;
 }
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  padding: 2rem 1rem;
+  color: var(--muted);
+  font-size: .94rem;
+}
+
+/* Used by the pages inside */
 .dots { display: block; width: clamp(7rem, 20dvh, 9.5rem); height: auto; margin: 0 auto 2.25rem; }
-h1 { font-size: clamp(2.5rem, 1.75rem + 3vw, 3.5rem); }
 .lead { margin-top: 1rem; font-size: clamp(1.08rem, 1rem + .45vw, 1.3rem); color: var(--muted); font-weight: 470; }
 .actions { width: min(100%, 24.625rem); margin: clamp(2rem, 6dvh, 3.5rem) auto 0; }
 
 @media (max-width: 44rem) {
-  h1 { font-size: clamp(2rem, 11vw, 2.75rem); }
+  .help span { display: none; }
+  .help svg { display: block; width: 1.625rem; height: 1.625rem; }
   .actions { margin-top: 2rem; }
 }
 @media (max-width: 23rem) {
   .intro { padding-inline: 1rem; }
 }
 @media (max-height: 38rem) {
-  .intro { padding-block: .75rem; }
+  .intro, .footer { padding-block: .75rem; }
   .dots { margin-bottom: 1rem; }
   .actions { margin-top: 1rem; }
 }

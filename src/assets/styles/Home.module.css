@@ -1,0 +1,26 @@
+.paste {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  min-height: 3.75rem;
+  margin-top: .875rem;
+  padding: .35rem .5rem .35rem 1.1rem;
+  color: var(--muted);
+  border: 1.5px solid var(--line);
+  border-radius: 1.1rem;
+  font-size: 1.125rem;
+}
+.paste:focus-within { border-color: var(--blue); box-shadow: 0 0 0 2px #315af630; }
+.paste button { color: var(--blue); }
+.paste input { flex: 1; min-width: 0; min-height: 44px; border: 0; padding: 0; background: transparent; color: var(--text); }
+.paste input::placeholder { color: var(--muted); }
+.paste input:focus-visible { outline: none; }
+
+@media (max-width: 44rem) {
+  .title { font-size: clamp(2.3rem, 12vw, 3rem); }
+  .title span { display: block; }
+}
+@media (max-width: 23rem) {
+  .paste { font-size: 1rem; gap: .35rem; padding-inline: .75rem .25rem; }
+}

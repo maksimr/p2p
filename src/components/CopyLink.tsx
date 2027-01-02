@@ -1,6 +1,8 @@
 import type { RefObject } from 'preact'
 import { useEffect, useState } from 'preact/hooks'
 import { CheckIcon, LinkIcon } from '../assets/Icons.tsx'
+import styles from '../assets/styles/CopyLink.module.css'
+import shared from '../assets/styles/Shared.module.css'
 
 type Props = {
   label: string
@@ -28,7 +30,13 @@ export function CopyLink({ label, primary, buttonRef, onFail }: Props) {
   }
 
   return (
-    <button id="copy" class={`${primary ? 'primary' : ''} ${copiedAt ? 'copied' : ''}`} aria-live="polite" ref={buttonRef} onClick={copy}>
+    <button
+      class={primary ? `${shared.primary} ${styles.large}` : styles.small}
+      data-copied={copiedAt ? '' : undefined}
+      aria-live="polite"
+      ref={buttonRef}
+      onClick={copy}
+    >
       {copiedAt ? <CheckIcon /> : <LinkIcon />}
       <span>{copiedAt ? 'Link copied!' : label}</span>
     </button>

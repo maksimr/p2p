@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { CameraIcon } from '../assets/Icons.tsx'
+import styles from '../assets/styles/Grid.module.css'
+import shared from '../assets/styles/Shared.module.css'
 import { useSpeaker } from '../hooks/useSpeaker.ts'
 import type { Person } from '../services/session.ts'
 import { readRoute, type Route } from '../utils/connection.ts'
@@ -13,8 +15,7 @@ export function Grid({ people, rear, settings }: { people: Person[]; rear: boole
 
   return (
     <div
-      id="grid"
-      class={rear ? 'rear' : ''}
+      class={`${styles.grid} ${rear ? styles.rear : ''} ${guests.length ? '' : styles.alone}`}
       data-layout={layout}
       style={{ '--columns': Math.ceil(Math.sqrt(people.length)), '--guests': guests.length }}
     >
@@ -36,12 +37,12 @@ function Tile({ person, speaking, settings }: { person: Person; speaking: boolea
   }, [person])
 
   return (
-    <figure class={speaking ? 'speaker' : ''}>
-      {!video && <CameraIcon off class="off round-icon" label="Video off" />}
+    <figure class={`${styles.tile} ${speaking ? styles.speaker : ''}`}>
+      {!video && <CameraIcon off class={`${shared.roundIcon} ${styles.off}`} label="Video off" />}
       <video autoplay playsInline muted={!connection} hidden={!video} aria-label={label} ref={player} onPlaying={() => setNeedsPlay(false)} />
-      {needsPlay && <button class="primary" onClick={() => player.current!.play()}>Play video and audio</button>}
+      {needsPlay && <button class={shared.primary} onClick={() => player.current!.play()}>Play video and audio</button>}
       {settings.connections && connection && <ConnectionBadge connection={connection} />}
-      {settings.names && <figcaption>{stream && !audio ? `${label} · Muted` : label}</figcaption>}
+      {settings.names && <figcaption class={styles.name}>{stream && !audio ? `${label} · Muted` : label}</figcaption>}
     </figure>
   )
 }
@@ -57,7 +58,7 @@ function ConnectionBadge({ connection }: { connection: RTCPeerConnection }) {
   }, [connection])
 
   return (
-    <span class="connection row" data-route={route} title="Connection type and round-trip time">
+    <span class={styles.connection} data-route={route} title="Connection type and round-trip time">
       {rtt === undefined ? route : `${route} · ${Math.round(rtt * 1000)} ms`}
     </span>
   )

@@ -1,7 +1,10 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
 import { CameraIcon, FlipIcon, LeaveIcon, LockIcon, MicrophoneIcon, MoreIcon } from '../assets/Icons.tsx'
+import styles from '../assets/styles/Call.module.css'
+import shared from '../assets/styles/Shared.module.css'
 import { CopyLink } from '../components/CopyLink.tsx'
 import { Grid } from '../components/Grid.tsx'
+import { Header } from '../components/Header.tsx'
 import { Settings, type CallSettings } from '../components/Settings.tsx'
 import type { CallSession } from '../services/session.ts'
 
@@ -19,21 +22,20 @@ export function Call({ call }: { call: CallSession }) {
 
   return (
     <>
-      <header>
-        <div class="logo">p2p</div>
-        <p id="count" class="row" role="status"><span>{call.people.length}</span><span class="sr-only"> in the call</span></p>
+      <Header>
+        <p class={styles.count} role="status"><span>{call.people.length}</span><span class={styles.srOnly}> in the call</span></p>
         {waiting
-          ? <LockIcon class="secure" label="End-to-end encrypted" />
+          ? <LockIcon class={styles.secure} label="End-to-end encrypted" />
           : <CopyLink label="Copy link" onFail={copyFailed} />}
-      </header>
+      </Header>
 
-      <main id="call" class={alone ? 'alone' : ''} aria-label="Video call">
-        <div class="stage">
+      <main id="call" class={`${styles.call} ${alone ? styles.alone : ''}`} aria-label="Video call">
+        <div class={styles.stage}>
           <Grid people={call.people} rear={call.rear} settings={settings} />
           {waiting && (
-            <div id="waiting">
+            <div class={styles.waiting}>
               <h2>Just you here</h2>
-              <p><span class="share">Share the call link privately.</span><span class="paste">Paste the link into a message.</span><br />Anyone with the link can join.</p>
+              <p><span class={styles.share}>Share the call link privately.</span><span class={styles.paste}>Paste the link into a message.</span><br />Anyone with the link can join.</p>
               <CopyLink primary label="Copy call link" buttonRef={copyButton} onFail={copyFailed} />
             </div>
           )}
@@ -44,11 +46,11 @@ export function Call({ call }: { call: CallSession }) {
             </div>
           )}
         </div>
-        <p class="message" role="status">
+        <p class={shared.message} role="status">
           {paused.length > 0 && `Capture paused. Another tab may be using your devices. Select ${paused.join(' and ')} to resume here.`}
         </p>
-        <p class="message" role="alert">{call.notice}</p>
-        <div class="controls row">
+        <p class={shared.message} role="alert">{call.notice}</p>
+        <div class={styles.controls}>
           <button aria-label="Microphone" aria-pressed={call.audio === 'on'} disabled={call.capturing.includes('audio')} onClick={() => call.toggle('audio')}>
             <MicrophoneIcon off={call.audio !== 'on'} />
           </button>
@@ -61,7 +63,7 @@ export function Call({ call }: { call: CallSession }) {
             </button>
           )}
           <button aria-label="Settings" aria-haspopup="dialog" title="Settings" onClick={() => settingsDialog.current!.showModal()}><MoreIcon /></button>
-          <button id="leave" aria-label="Leave" title="Leave" onClick={call.leave}><LeaveIcon /></button>
+          <button class={styles.leave} aria-label="Leave" title="Leave" onClick={call.leave}><LeaveIcon /></button>
         </div>
       </main>
 
