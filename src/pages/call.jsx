@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { CameraIcon, FlipIcon, LeaveIcon, LockIcon, MicrophoneIcon, MoreIcon } from '../../components/icons.jsx'
-import { CopyLink } from './copy-link.jsx'
-import { Grid } from './grid.jsx'
-import { Settings } from './settings.jsx'
+import { CameraIcon, FlipIcon, LeaveIcon, LockIcon, MicrophoneIcon, MoreIcon } from '../assets/icons.jsx'
+import { CopyLink } from '../components/copy-link.jsx'
+import { Grid } from '../components/grid.jsx'
+import { Settings } from '../components/settings.jsx'
 
 export function Call({ call }) {
   const [settings, setSettings] = useState({ layout: 'auto', names: false, connections: false })

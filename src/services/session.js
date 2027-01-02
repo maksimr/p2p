@@ -1,5 +1,5 @@
 import { joinRoom } from 'trystero'
-import { createMedia } from '../../lib/media.js'
+import { createMedia } from './media.js'
 
 // Joins a room. Passes the whole call, its state and actions, to onChange every time it changes.
 export function startSession(id, onChange) {

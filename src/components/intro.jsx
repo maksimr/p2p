@@ -1,6 +1,7 @@
 import { useRef } from 'preact/hooks'
+import { HelpIcon, LockIcon } from '../assets/icons.jsx'
+import twoDots from '../assets/two-dots.svg'
 import { HelpDialog } from './help-dialog.jsx'
-import { HelpIcon, LockIcon } from './icons.jsx'
 import { ThemePicker } from './theme-picker.jsx'
 
 // The page around the home and join screens.
@@ -23,5 +24,4 @@ export function Intro({ id, children }) {
   )
 }
 
-// Vite does not rewrite paths in JSX, so this one is relative to the page.
-export const Dots = () => <img class="dots" src="./two-dots.svg" width="152" height="102" alt="" />
+export const Dots = () => <img class="dots" src={twoDots} width="152" height="102" alt="" />

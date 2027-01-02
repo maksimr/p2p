@@ -1,6 +1,6 @@
-import { ArrowIcon, CameraIcon, LinkIcon } from '../../components/icons.jsx'
-import { Dots, Intro } from '../../components/intro.jsx'
-import { roomIdFromLink } from '../../lib/invite.js'
+import { ArrowIcon, CameraIcon, LinkIcon } from '../assets/icons.jsx'
+import { Dots, Intro } from '../components/intro.jsx'
+import { roomIdFromLink } from '../utils/invite.js'
 
 export function Home({ start, error, setError }) {
   function join(event) {
