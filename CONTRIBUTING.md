@@ -34,6 +34,6 @@ The browser tests connect up to three Chromium tabs with simulated cameras and m
 
 ## Deployment
 
-After installing Playwright Chromium, run `npm run build:mockups` to preview the README image at `dist/mockups.png`. CI renders the `Call` component with illustrated video posters and publishes the image with the app.
+After installing Playwright Chromium, run `npm run build:mockups` to render the `Call` component with illustrated video posters. Copy `dist/mockups.png` to `docs/mockups.png` to update the README. CI publishes a fresh image with the app.
 
 Each push to `main` builds and deploys `dist/` to GitHub Pages. Pull requests from the repo owner are squash-merged and deployed once the tests and build pass; open one as a draft to hold it.
