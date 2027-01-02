@@ -1,5 +1,40 @@
 import { expect, test } from '@playwright/test'
 
+test('invites and device recovery fit phone and tablet screens', async ({ context, page }) => {
+  await context.routeWebSocket(/^wss:/, () => {})
+  await page.setViewportSize({ width: 390, height: 784 })
+  await page.goto('/#incomplete')
+  await expect(page.getByRole('heading', { name: 'Incomplete link' })).toBeVisible()
+  await page.getByText('Back to home').click()
+  await page.getByRole('button', { name: 'How it works' }).click()
+  await expect(page.getByRole('dialog')).toBeInViewport({ ratio: 1 })
+  await page.getByText('Got it').click()
+  await page.goto('/#12345678-1234-1234-1234-123456789abc')
+  await expect(page.getByRole('heading', { name: 'Ready to join?' })).toBeVisible()
+  await page.evaluate(() => {
+    const devices = navigator.mediaDevices
+    const capture = devices.getUserMedia.bind(devices)
+    devices.getUserMedia = () => {
+      devices.getUserMedia = capture
+      return Promise.reject(new DOMException('Denied', 'NotAllowedError'))
+    }
+  })
+  await page.getByRole('button', { name: 'Join call' }).click()
+  await expect(page.getByText('Mic and camera off')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Copy link' })).toBeVisible()
+  await page.getByRole('button', { name: 'Camera' }).click()
+  await expect(page.getByText('Just you here')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Copy call link' })).toBeVisible()
+  for (const [width, height] of [[320, 568], [900, 636]]) {
+    await page.setViewportSize({ width, height })
+    await expect(page.getByRole('button', { name: 'Leave' })).toBeInViewport({ ratio: 1 })
+    await page.getByRole('button', { name: 'Settings' }).click()
+    await expect(page.getByRole('button', { name: 'Done' })).toBeInViewport({ ratio: 1 })
+    expect(await page.getByRole('dialog').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+    await page.getByText('Done', { exact: true }).click()
+  }
+})
+
 test('three people can join by link, mute, stop video and leave', async ({ context, page }) => {
   // Route public Nostr traffic in memory. Trystero and WebRTC still run in each tab.
   const subscriptions = new Map()
@@ -81,6 +116,9 @@ test('three people can join by link, mute, stop video and leave', async ({ conte
     ]))
   }
   await expect(self).toHaveCSS('position', 'relative')
+  await expect(page.locator('#grid')).toHaveAttribute('data-layout', 'sidebar')
+  await expect(page.locator('#waiting')).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Copy link' })).toBeVisible()
   const chooseLayout = async name => {
     await settings(page).click()
     await page.getByRole('radio', { name }).check()
@@ -134,9 +172,10 @@ test('three people can join by link, mute, stop video and leave', async ({ conte
   await page.getByLabel('Camera').click()
   await expect(third.locator('video:visible')).toHaveCount(2)
   await expect(page.locator('video').first().evaluate(v => v.srcObject.getTracks().every(t => !t.enabled))).resolves.toBe(true)
-  await page.getByText('Leave').click()
+  await page.getByRole('button', { name: 'Leave' }).click()
   await expect(page.getByRole('button', { name: 'Start a call' })).toBeVisible()
   await expect(second.locator('video')).toHaveCount(2)
+  await expect(second.locator('figure').first()).toHaveCSS('position', 'absolute')
 
   await settings(second).click()
   await second.getByLabel('Show connection indicators').check()

@@ -9,14 +9,18 @@ const invited = roomId(location.hash)
 
 $('#help').onclick = () => $('#help-dialog').showModal()
 $('#open-settings').onclick = () => $('#settings').showModal()
-if (invited) {
-  $('h1').textContent = 'Ready to join?'
-  $('.intro > p').textContent = 'Allow camera and microphone access when prompted. Only join calls with people you trust.'
-  $('#start span').textContent = 'Join call'
+if (location.hash) {
   $('#join').hidden = true
   $('#back').hidden = false
-} else if (location.hash) {
-  $('#error').textContent = 'This invite is incomplete. Ask for a new link.'
+  if (invited) {
+    $('h1').textContent = 'Ready to join?'
+    $('#intro').innerText = 'Only join if you trust the sender.\nAllow camera and mic access if asked.'
+    $('#start span').textContent = 'Join call'
+  } else {
+    $('#start').hidden = true
+    $('h1').textContent = 'Incomplete link'
+    $('#intro').innerText = 'Ask the host to send the full call link.\nThen open it in your browser.'
+  }
 }
 
 $('#start').onclick = () => startCall(invited)
@@ -56,8 +60,9 @@ function startCall(id) {
   }, id)
   history.replaceState(null, '', '#' + id)
   $('#home').hidden = $('footer').hidden = $('#help').hidden = true
-  $('#call').hidden = $('#copy').hidden = false
-  $('#copy').focus()
+  $('#call').hidden = $('#count').hidden = false
+  const copy = $('#copy')
+  copy.focus()
 
   const local = new MediaStream()
   const tiles = new Map()
@@ -73,9 +78,11 @@ function startCall(id) {
 
   function updateLayout() {
     clearInterval(speakerTimer)
-    const layout = $('#layout input:checked').value
     const guests = [...tiles.values()].filter(({ connection }) => connection)
-    grid.dataset.layout = guests.length ? layout : 'auto'
+    let layout = $('#layout input:checked').value
+    if (!guests.length) layout = 'auto'
+    if (layout === 'auto' && guests.length > 1) layout = 'sidebar'
+    grid.dataset.layout = layout
     grid.style.setProperty('--columns', Math.ceil(Math.sqrt(tiles.size)))
     grid.style.setProperty('--guests', guests.length)
     if (left || !guests.length || (layout !== 'spotlight' && layout !== 'sidebar')) return
@@ -101,11 +108,42 @@ function startCall(id) {
     if (guests.length > 1) speakerTimer = setInterval(followSpeaker, 1200)
   }
 
+  let copyTimer
+  function resetCopy() {
+    clearTimeout(copyTimer)
+    copy.classList.remove('copied')
+    $('#copy span').textContent = $('#waiting').hidden ? 'Copy link' : 'Copy call link'
+  }
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(location.href)
+      copy.classList.add('copied')
+      $('#copy span').textContent = 'Link copied!'
+      clearTimeout(copyTimer)
+      copyTimer = setTimeout(resetCopy, 2000)
+    } catch {
+      notice.textContent = 'Copy the call link from your address bar.'
+    }
+  }
+
+  let blocked = false
+  function updateInvite() {
+    const alone = tiles.size === 1
+    $('#call').classList.toggle('alone', alone)
+    $('#permissions').hidden = !alone || !blocked
+    const waiting = $('#waiting')
+    waiting.hidden = !alone || blocked
+    const parent = waiting.hidden ? $('header') : waiting
+    if (copy.parentElement !== parent) {
+      parent.append(copy)
+      resetCopy()
+    }
+  }
+
   function updateParticipants() {
     updateLayout()
-    $('#count').textContent = tiles.size === 1
-      ? 'Just you here. Share the call link to invite others.'
-      : `${tiles.size} people in the call`
+    $('#count span').textContent = tiles.size
+    updateInvite()
   }
 
   const indicators = $('#show-connections')
@@ -249,10 +287,13 @@ function startCall(id) {
           share()
         }
       }
+      blocked = false
       share()
     } catch {
-      notice.textContent = 'Check your device permissions. Use the mic or camera button to try again.'
+      blocked = !local.active
+      if (!blocked || tiles.size > 1) notice.textContent = 'Check your device permissions. Use the mic or camera button to try again.'
     } finally {
+      updateInvite()
       for (const kind of Object.keys(constraints)) controls[kind].disabled = false
     }
   }
@@ -285,13 +326,4 @@ function startCall(id) {
 window.onhashchange = () => location.reload()
 window.onpageshow = event => {
   if (event.persisted && !$('#call').hidden) location.reload()
-}
-$('#copy').onclick = async () => {
-  try {
-    await navigator.clipboard.writeText(location.href)
-    $('#copy span').textContent = 'Link copied!'
-    setTimeout(() => { $('#copy span').textContent = 'Copy call link' }, 2000)
-  } catch {
-    $('#notice').textContent = 'Copy the call link from your address bar.'
-  }
 }
