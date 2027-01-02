@@ -10,7 +10,17 @@
     </script>
     <title>p2p · Group video calls</title>
     <link rel="icon" href="/two-dots.svg">
-    <link rel="stylesheet" href="./src/style.css">
+    <link rel="stylesheet" href="./src/base.css">
+    <link rel="stylesheet" href="./src/components/button.css">
+    <link rel="stylesheet" href="./src/components/dialog.css">
+    <link rel="stylesheet" href="./src/components/intro.css">
+    <link rel="stylesheet" href="./src/components/theme-picker.css">
+    <link rel="stylesheet" href="./src/components/help-dialog.css">
+    <link rel="stylesheet" href="./src/screens/home/home.css">
+    <link rel="stylesheet" href="./src/screens/join/join.css">
+    <link rel="stylesheet" href="./src/screens/call/call.css">
+    <link rel="stylesheet" href="./src/screens/call/grid.css">
+    <link rel="stylesheet" href="./src/screens/call/settings.css">
     <script type="module" src="./src/main.js"></script>
   </head>
   <body>
@@ -36,7 +46,7 @@
           <option value="dark">Dark</option>
         </select>
       </label>
-      <p id="count" role="status" hidden><span></span><span class="sr-only"> in the call</span></p>
+      <p id="count" class="row" role="status" hidden><span></span><span class="sr-only"> in the call</span></p>
       <svg class="secure" viewBox="0 0 24 24" role="img" aria-label="End-to-end encrypted"><use href="#lock"/></svg>
     </header>
 
@@ -49,7 +59,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#camera"/></svg>
           <span>Start a call</span>
         </button>
-        <form id="paste">
+        <form id="paste" class="row">
           <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#link"/></svg>
           <input id="invite" aria-label="Call link" placeholder="Paste a call link" type="url" required autocomplete="off" spellcheck="false">
           <button>Join <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
@@ -73,14 +83,14 @@
         </div>
       </div>
       <div id="incomplete" hidden>
-        <svg class="broken" viewBox="0 0 24 24" aria-hidden="true"><use href="#link"/><path class="slash" d="M2 2l20 20"/></svg>
+        <svg class="round-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#link"/><path class="slash" d="M2 2l20 20"/></svg>
         <h1>Incomplete link</h1>
         <p class="lead">Ask the host to send the full call link.<br>Then open it in your browser.</p>
         <div class="actions"><a class="primary" href="./">Back to home</a></div>
       </div>
     </main>
 
-    <footer>
+    <footer class="row">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#lock"/></svg>
       End-to-end encrypted
     </footer>
@@ -91,7 +101,7 @@
         <div id="waiting">
           <h2>Just you here</h2>
           <p><span class="share">Share the call link privately.</span><span class="paste">Paste the link into a message.</span><br>Anyone with the link can join.</p>
-          <button id="copy" aria-live="polite">
+          <button id="copy" class="primary" aria-live="polite">
             <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#link"/><path d="m4 12 5 5L20 6"/></svg>
             <span>Copy call link</span>
           </button>
@@ -103,7 +113,7 @@
       </div>
       <p id="interruption" class="message" role="status"></p>
       <p id="notice" class="message" role="alert"></p>
-      <div class="controls">
+      <div class="controls row">
         <button id="audio" aria-label="Microphone" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/><path class="slash" d="M2 2l20 20"/></svg>
         </button>
@@ -124,10 +134,10 @@
 
     <template id="tile">
       <figure>
-        <svg class="off" viewBox="0 0 24 24" aria-label="Video off" role="img"><use href="#camera"/><path class="slash" d="M2 2l20 20"/></svg>
+        <svg class="off round-icon" viewBox="0 0 24 24" aria-label="Video off" role="img"><use href="#camera"/><path class="slash" d="M2 2l20 20"/></svg>
         <video autoplay playsinline></video>
         <button class="primary" hidden>Play video and audio</button>
-        <span class="connection" hidden title="Connection type and round-trip time">Connecting…</span>
+        <span class="connection row" hidden title="Connection type and round-trip time">Connecting…</span>
         <figcaption></figcaption>
       </figure>
     </template>

@@ -102,6 +102,7 @@ export function startCall(id) {
     const parent = waiting.hidden ? $('header') : waiting
     if (copy.parentElement !== parent) {
       parent.append(copy)
+      copy.classList.toggle('primary', !waiting.hidden)
       resetCopy()
     }
   }
