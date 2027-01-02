@@ -40,23 +40,43 @@
       <svg class="secure" viewBox="0 0 24 24" role="img" aria-label="End-to-end encrypted"><use href="#lock"/></svg>
     </header>
 
-    <main id="home">
+    <main id="home" class="intro">
       <img class="dots" src="/two-dots.svg" width="152" height="102" alt="">
-      <svg class="broken" viewBox="0 0 24 24" aria-hidden="true"><use href="#link"/><path class="slash" d="M2 2l20 20"/></svg>
       <h1>Video calls, <span>peer to peer.</span></h1>
-      <p id="intro">No accounts. No downloads.</p>
+      <p class="lead">No accounts. No downloads.</p>
       <div class="actions">
         <button id="start" class="primary">
           <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#camera"/></svg>
           <span>Start a call</span>
         </button>
-        <form id="join">
+        <form id="paste">
           <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#link"/></svg>
           <input id="invite" aria-label="Call link" placeholder="Paste a call link" type="url" required autocomplete="off" spellcheck="false">
           <button>Join <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
         </form>
-        <a id="back" href="./" hidden>Back to home</a>
-        <p id="error" role="alert"></p>
+        <p class="message" role="alert"></p>
+      </div>
+    </main>
+
+    <main id="join" class="intro" hidden>
+      <div id="ready">
+        <img class="dots" src="/two-dots.svg" width="152" height="102" alt="">
+        <h1>Ready to join?</h1>
+        <p class="lead">Only join if you trust the sender.<br>Allow camera and mic access if asked.</p>
+        <div class="actions">
+          <button id="accept" class="primary">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#camera"/></svg>
+            <span>Join call</span>
+          </button>
+          <a class="back" href="./">Back to home</a>
+          <p class="message" role="alert"></p>
+        </div>
+      </div>
+      <div id="incomplete" hidden>
+        <svg class="broken" viewBox="0 0 24 24" aria-hidden="true"><use href="#link"/><path class="slash" d="M2 2l20 20"/></svg>
+        <h1>Incomplete link</h1>
+        <p class="lead">Ask the host to send the full call link.<br>Then open it in your browser.</p>
+        <div class="actions"><a class="primary" href="./">Back to home</a></div>
       </div>
     </main>
 
@@ -81,8 +101,8 @@
           <p>Allow access in your browser, then tap the mic or camera below to try again.</p>
         </div>
       </div>
-      <p id="interruption" role="status"></p>
-      <p id="notice" role="alert"></p>
+      <p id="interruption" class="message" role="status"></p>
+      <p id="notice" class="message" role="alert"></p>
       <div class="controls">
         <button id="audio" aria-label="Microphone" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/><path class="slash" d="M2 2l20 20"/></svg>
