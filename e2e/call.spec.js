@@ -254,3 +254,43 @@ test('three people can join by link, mute, stop video and leave', async ({ conte
   })
   await expect(second.locator('.connection:visible')).toHaveText(['TURN · 83 ms'])
 })
+
+test('a failed camera switch keeps the call going', async ({ context, page }) => {
+  await context.routeWebSocket(/^wss:/, () => {})
+  await page.goto('/')
+  await page.evaluate(() => {
+    const devices = navigator.mediaDevices
+    const capture = devices.getUserMedia.bind(devices)
+    devices.enumerateDevices = async () => [{ kind: 'videoinput' }, { kind: 'videoinput' }]
+    devices.getUserMedia = constraints => {
+      if (window.cameraLost || constraints.video?.facingMode?.exact) return Promise.reject(new DOMException('Busy', 'NotReadableError'))
+      return capture(constraints)
+    }
+  })
+  await page.getByRole('button', { name: 'Start a call' }).click()
+  const video = page.locator('video')
+  const camera = page.getByRole('button', { name: 'Camera', exact: true })
+  const flip = page.getByRole('button', { name: 'Switch to back camera' })
+  const liveTracks = () => video.evaluate(v => v.srcObject.getTracks().filter(t => t.readyState === 'live').map(t => t.kind).sort())
+
+  await flip.click()
+  await expect(page.getByText('Could not switch cameras.')).toBeVisible()
+  await expect(flip).toBeEnabled()
+  await expect(video).toBeVisible()
+  expect(await liveTracks()).toEqual(['audio', 'video'])
+
+  await page.evaluate(() => { window.cameraLost = true })
+  await flip.click()
+  await expect(page.getByText('Check your device permissions.')).toBeVisible()
+  await expect(camera).toHaveAttribute('aria-pressed', 'false')
+  await expect(camera).toBeEnabled()
+  await expect(flip).toBeDisabled()
+  await expect(page.getByLabel('Microphone')).toHaveAttribute('aria-pressed', 'true')
+  await expect(video).toBeHidden()
+  expect(await liveTracks()).toEqual(['audio'])
+
+  await page.evaluate(() => { window.cameraLost = false })
+  await camera.click()
+  await expect(video).toBeVisible()
+  expect(await liveTracks()).toEqual(['audio', 'video'])
+})
