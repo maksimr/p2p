@@ -3,7 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="color-scheme" content="light dark">
+    <script>
+      // Runs before first paint so a saved theme does not flash.
+      document.querySelector('meta[name=color-scheme]').content = localStorage.getItem('p2p-theme') ?? 'light dark'
+    </script>
     <title>p2p · Group video calls</title>
     <link rel="icon" href="./two-dots.svg">
     <link rel="stylesheet" href="./style.css">
@@ -113,6 +117,13 @@
         </fieldset>
         <label>Show names <input id="show-names" type="checkbox" role="switch"></label>
         <label>Show connection indicators <input id="show-connections" type="checkbox" role="switch"></label>
+        <label>Theme
+          <select id="theme">
+            <option value="light dark">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
         <button class="primary">Done</button>
       </form>
     </dialog>

@@ -9,6 +9,14 @@ const invited = roomId(location.hash)
 
 $('#help').onclick = () => $('#help-dialog').showModal()
 $('#open-settings').onclick = () => $('#settings').showModal()
+
+const colorScheme = $('meta[name=color-scheme]')
+$('#theme').value = colorScheme.content
+$('#theme').onchange = event => {
+  colorScheme.content = event.target.value
+  localStorage.setItem('p2p-theme', event.target.value)
+}
+
 if (location.hash) {
   $('#join').hidden = true
   $('#back').hidden = false

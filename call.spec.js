@@ -35,6 +35,35 @@ test('invites and device recovery fit phone and tablet screens', async ({ contex
   }
 })
 
+test('theme follows the system until changed in settings', async ({ context, page }) => {
+  await context.routeWebSocket(/^wss:/, () => {})
+  const root = page.locator('html')
+  const chooseTheme = async name => {
+    await page.getByRole('button', { name: 'Start a call' }).click()
+    await page.getByRole('button', { name: 'Settings' }).click()
+    await page.getByLabel('Theme').selectOption(name)
+    await page.getByText('Done', { exact: true }).click()
+    await page.getByRole('button', { name: 'Leave' }).click()
+    await expect(page.getByRole('button', { name: 'Start a call' })).toBeVisible()
+  }
+  const light = 'rgb(255, 255, 255)'
+  const dark = 'rgb(17, 20, 29)'
+
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto('/')
+  await expect(root).toHaveCSS('background-color', light)
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await expect(root).toHaveCSS('background-color', dark)
+
+  await chooseTheme('Light')
+  await expect(root).toHaveCSS('background-color', light)
+  await page.emulateMedia({ colorScheme: 'light' })
+  await chooseTheme('Dark')
+  await expect(root).toHaveCSS('background-color', dark)
+  await chooseTheme('System')
+  await expect(root).toHaveCSS('background-color', light)
+})
+
 test('three people can join by link, mute, stop video and leave', async ({ context, page }) => {
   // Route public Nostr traffic in memory. Trystero and WebRTC still run in each tab.
   const subscriptions = new Map()
