@@ -1,15 +1,18 @@
-import { expect, test } from '@playwright/test'
-import { blockRelays, fakePhoneCameras, fakeRelays, spyOnWebRTC } from './fakes.js'
+import { expect, test, type BrowserContext, type Locator, type Page } from '@playwright/test'
+import { blockRelays, fakePhoneCameras, fakeRelays, spyOnWebRTC } from './fakes.ts'
 
-const button = (tab, name) => tab.getByRole('button', { name, exact: true })
+// Every video in the app plays a MediaStream.
+interface Video extends HTMLVideoElement { srcObject: MediaStream }
 
-async function startCall(page) {
+const button = (tab: Page, name: string) => tab.getByRole('button', { name, exact: true })
+
+async function startCall(page: Page) {
   await page.goto('/')
   await button(page, 'Start a call').click()
   await expect(button(page, 'Microphone')).toHaveAttribute('aria-pressed', 'true')
 }
 
-async function joinCall(context, link) {
+async function joinCall(context: BrowserContext, link: string) {
   const guest = await context.newPage()
   await guest.goto(link)
   await button(guest, 'Join call').click()
@@ -17,15 +20,15 @@ async function joinCall(context, link) {
 }
 
 // Waits until each tab plays everyone's video with an audio track.
-async function expectConnected(...tabs) {
+async function expectConnected(...tabs: Page[]) {
   for (const tab of tabs) {
-    await expect.poll(() => tab.locator('video').evaluateAll(videos =>
+    await expect.poll(() => tab.locator('video').evaluateAll((videos: Video[]) =>
       videos.filter(v => !v.paused && v.videoWidth && v.srcObject.getAudioTracks().length).length
     ), { timeout: 15000 }).toBe(tabs.length)
   }
 }
 
-async function changeSettings(tab, change) {
+async function changeSettings(tab: Page, change: (dialog: Locator) => Promise<void>) {
   await button(tab, 'Settings').click()
   await change(tab.getByRole('dialog'))
   await button(tab, 'Done').click()
@@ -101,7 +104,7 @@ test('theme follows the system until changed at home or in a call', async ({ con
 })
 
 test('unsupported browsers explain why a call cannot start', async ({ page }) => {
-  await page.addInitScript(() => { delete window.RTCPeerConnection })
+  await page.addInitScript(() => { Reflect.deleteProperty(window, 'RTCPeerConnection') })
   await page.goto('/')
   await button(page, 'Start a call').click()
   await expect(page.getByRole('alert')).toHaveText('Use a browser with WebRTC over HTTPS or localhost.')
@@ -158,7 +161,7 @@ test('each person chooses their own layout', async ({ context, page }) => {
   const second = await joinCall(context, page.url())
   const third = await joinCall(context, page.url())
   await expectConnected(page, second, third)
-  const chooseLayout = name => changeSettings(page, dialog => dialog.getByRole('radio', { name }).check())
+  const chooseLayout = (name: string) => changeSettings(page, dialog => dialog.getByRole('radio', { name }).check())
   const widths = () => page.locator('figure').evaluateAll(tiles => tiles.map(tile => tile.clientWidth))
 
   await expect(page.locator('#grid')).toHaveAttribute('data-layout', 'sidebar')
@@ -166,7 +169,7 @@ test('each person chooses their own layout', async ({ context, page }) => {
   await expect(page.locator('figure:visible')).toHaveCount(1)
   await expect(page.locator('figure').first()).toBeHidden()
   await expect(second.locator('figure:visible')).toHaveCount(3)
-  await expect(page.locator('video').evaluateAll(videos => videos.every(v => !v.paused))).resolves.toBe(true)
+  await expect(page.locator('video').evaluateAll((videos: Video[]) => videos.every(v => !v.paused))).resolves.toBe(true)
 
   await chooseLayout('Sidebar')
   await expect(page.locator('figure:visible')).toHaveCount(3)
@@ -181,7 +184,7 @@ test('the spotlight follows the loudest guest', async ({ context, page }) => {
   await spyOnWebRTC(context)
   await page.addInitScript(() => {
     RTCRtpReceiver.prototype.getSynchronizationSources = function () {
-      return [{ audioLevel: this.track.id === window.loudTrack ? 0.5 : 0 }]
+      return [{ audioLevel: this.track.id === window.loudTrack ? 0.5 : 0 } as RTCRtpSynchronizationSource]
     }
   })
   await startCall(page)
@@ -190,11 +193,11 @@ test('the spotlight follows the loudest guest', async ({ context, page }) => {
   const third = await joinCall(context, page.url())
   await expectConnected(page, second, third)
   await changeSettings(page, dialog => dialog.getByRole('radio', { name: 'Spotlight' }).check())
-  const guest = number => page.locator(`video[aria-label="Guest ${number}"]`)
+  const guest = (number: number) => page.locator(`video[aria-label="Guest ${number}"]`)
   await expect(guest(1)).toBeVisible()
   await expect(guest(2)).toBeHidden()
 
-  const track = await guest(2).evaluate(v => v.srcObject.getAudioTracks()[0].id)
+  const track = await guest(2).evaluate((v: Video) => v.srcObject.getAudioTracks()[0].id)
   await page.evaluate(id => { window.loudTrack = id }, track)
   await expect(guest(2)).toBeVisible()
   await expect(guest(1)).toBeHidden()
@@ -213,8 +216,8 @@ test('names and connection indicators appear once enabled', async ({ context, pa
   await changeSettings(page, dialog => dialog.getByLabel('Show connection indicators').check())
   const guest = await joinCall(context, page.url())
   await expectConnected(page, guest)
-  const names = tab => tab.locator('figcaption:visible')
-  const indicators = tab => tab.locator('.connection:visible')
+  const names = (tab: Page) => tab.locator('figcaption:visible')
+  const indicators = (tab: Page) => tab.locator('.connection:visible')
   await expect(names(page)).toHaveCount(0)
   await expect(names(guest)).toHaveCount(0)
   await expect(indicators(page)).toHaveText([/^Direct · \d+ ms$/])
@@ -257,7 +260,7 @@ test('switching cameras reaches every guest and keeps the microphone muted', asy
   await button(page, 'Switch to back camera').click()
   await expect(preview).toHaveCSS('transform', 'none')
   for (const guest of [second, third]) {
-    await expect.poll(() => guest.locator('video').evaluateAll(videos => videos.some(v => v.videoWidth === 320))).toBe(true)
+    await expect.poll(() => guest.locator('video').evaluateAll((videos: Video[]) => videos.some(v => v.videoWidth === 320))).toBe(true)
   }
   await expect(button(page, 'Microphone')).toHaveAttribute('aria-pressed', 'false')
   await button(page, 'Switch to front camera').click()
@@ -272,7 +275,7 @@ test('a failed camera switch keeps the call going', async ({ context, page }) =>
   const video = page.locator('video')
   const camera = button(page, 'Camera')
   const flip = button(page, 'Switch to back camera')
-  const liveTracks = () => video.evaluate(v => v.srcObject.getTracks().filter(t => t.readyState === 'live').map(t => t.kind).sort())
+  const liveTracks = () => video.evaluate((v: Video) => v.srcObject.getTracks().filter(t => t.readyState === 'live').map(t => t.kind).sort())
 
   await page.evaluate(() => { window.brokenCameras = 'rear' })
   await flip.click()
@@ -309,7 +312,7 @@ test('an interrupted camera can resume or be turned off', async ({ context, page
   await button(page, 'Microphone').click()
 
   // Safari mutes the first tab's capture tracks when a second tab starts capturing.
-  const interrupt = muted => preview.evaluate((video, muted) => {
+  const interrupt = (muted: boolean) => preview.evaluate((video: Video, muted) => {
     const [camera] = video.srcObject.getVideoTracks()
     Object.defineProperty(camera, 'muted', { configurable: true, value: muted })
     camera.dispatchEvent(new Event(muted ? 'mute' : 'unmute'))
@@ -326,11 +329,11 @@ test('an interrupted camera can resume or be turned off', async ({ context, page
   await interrupt(true)
   await camera.click()
   await expect(preview).toBeVisible()
-  await expect(preview.evaluate(v => v.srcObject.getVideoTracks().length)).resolves.toBe(1)
+  await expect(preview.evaluate((v: Video) => v.srcObject.getVideoTracks().length)).resolves.toBe(1)
   await expect(button(page, 'Microphone')).toHaveAttribute('aria-pressed', 'false')
   await expect(guest.locator('video:visible')).toHaveCount(2)
   await camera.click()
   await expect(button(page, 'Switch to back camera')).toBeDisabled()
   await expect(guest.locator('video:visible')).toHaveCount(1)
-  await expect(preview.evaluate(v => v.srcObject.getTracks().every(t => !t.enabled))).resolves.toBe(true)
+  await expect(preview.evaluate((v: Video) => v.srcObject.getTracks().every(t => !t.enabled))).resolves.toBe(true)
 })
