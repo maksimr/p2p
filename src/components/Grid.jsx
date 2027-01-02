@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { CameraIcon } from '../../components/icons.jsx'
-import { readRoute } from '../../lib/connection.js'
+import { CameraIcon } from '../assets/Icons.jsx'
+import { useSpeaker } from '../hooks/useSpeaker.js'
+import { readRoute } from '../utils/connection.js'
 
 export function Grid({ people, rear, settings }) {
   const guests = people.slice(1)
@@ -18,33 +19,6 @@ export function Grid({ people, rear, settings }) {
       {people.map(person => <Tile key={person.id} person={person} speaking={person.id === speaker} settings={settings} />)}
     </div>
   )
-}
-
-// Returns the ID of the loudest guest, or the first guest until somebody speaks.
-function useSpeaker(guests, active) {
-  const [speaker, setSpeaker] = useState(null)
-
-  useEffect(() => {
-    if (!active || guests.length < 2) return
-    function follow() {
-      let next
-      let loudest = 0.02 // Keep the last speaker during pauses and background noise.
-      for (const { id, connection } of guests) {
-        const audio = connection.getReceivers().find(r => r.track.kind === 'audio')
-        const level = audio?.getSynchronizationSources?.()[0]?.audioLevel
-        if (level > loudest) {
-          next = id
-          loudest = level
-        }
-      }
-      if (next) setSpeaker(next)
-    }
-    follow()
-    const timer = setInterval(follow, 1200)
-    return () => clearInterval(timer)
-  }, [active, guests.map(guest => guest.id).join()])
-
-  return guests.some(guest => guest.id === speaker) ? speaker : guests[0]?.id
 }
 
 function Tile({ person, speaking, settings }) {

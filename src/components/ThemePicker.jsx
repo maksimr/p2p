@@ -1,4 +1,4 @@
-import { ThemeIcon } from './icons.jsx'
+import { ThemeIcon } from '../assets/Icons.jsx'
 
 const colorScheme = document.querySelector('meta[name=color-scheme]')
 

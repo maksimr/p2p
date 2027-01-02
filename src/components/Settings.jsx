@@ -1,4 +1,4 @@
-import { ThemePicker } from '../../components/theme-picker.jsx'
+import { ThemePicker } from './ThemePicker.jsx'
 
 const layouts = [
   { value: 'auto', label: 'Auto', icon: <><rect width="42" height="30" opacity=".4" /><rect x="23" y="15" width="16" height="12" /></> },

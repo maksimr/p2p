@@ -1,4 +1,4 @@
-import { CameraIcon, LinkIcon, LockIcon } from './icons.jsx'
+import { CameraIcon, LinkIcon, LockIcon } from '../assets/Icons.jsx'
 
 export function HelpDialog({ dialogRef }) {
   return (

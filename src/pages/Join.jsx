@@ -1,5 +1,5 @@
-import { CameraIcon, LinkIcon } from '../../components/icons.jsx'
-import { Dots, Intro } from '../../components/intro.jsx'
+import { CameraIcon, LinkIcon } from '../assets/Icons.jsx'
+import { Dots, Intro } from '../components/Intro.jsx'
 
 export function Join({ id, start, error }) {
   if (!id) {

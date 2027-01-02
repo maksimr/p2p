@@ -1,10 +1,10 @@
 import { render } from 'preact'
 import { useState } from 'preact/hooks'
-import { roomId } from './lib/invite.js'
-import { Call } from './screens/call/call.jsx'
-import { startSession } from './screens/call/session.js'
-import { Home } from './screens/home/home.jsx'
-import { Join } from './screens/join/join.jsx'
+import { Call } from './pages/Call.jsx'
+import { Home } from './pages/Home.jsx'
+import { Join } from './pages/Join.jsx'
+import { startSession } from './services/session.js'
+import { roomId } from './utils/invite.js'
 
 function App() {
   const [call, setCall] = useState(null)

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks'
-import { CheckIcon, LinkIcon } from '../../components/icons.jsx'
+import { CheckIcon, LinkIcon } from '../assets/Icons.jsx'
 
 export function CopyLink({ label, primary, buttonRef, onFail }) {
   const [copiedAt, setCopiedAt] = useState(0)
