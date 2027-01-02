@@ -1,0 +1,27 @@
+/* The theme picker looks like a button only while it is in the header. */
+button, a, header label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  border: 0;
+  background: transparent;
+  border-radius: 1.1rem;
+  padding: .5rem;
+  min-height: 44px;
+  min-width: 44px;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+button:hover, a:hover, header label:hover { background: var(--pale); }
+button:disabled { opacity: .6; cursor: wait; }
+.primary {
+  width: 100%;
+  min-height: 3.75rem;
+  background: var(--primary);
+  color: white;
+  font-size: 1.25rem;
+  font-weight: 680;
+}
+.primary:hover { background: #2045d6; }

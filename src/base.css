@@ -1,0 +1,89 @@
+@font-face {
+  font-family: 'DM Sans';
+  src: url('@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+  --primary: #315af6;
+  --blue: light-dark(#315af6, #8fa8ff);
+  --muted: light-dark(#626778, #a3a9bc);
+  --line: light-dark(#d7dae3, #3a4156);
+  --pale: light-dark(#edf2ff, #202a4a);
+  --text: light-dark(#141824, #eef0f7);
+  --bg: light-dark(white, #11141d);
+  color: var(--text);
+  background: var(--bg);
+  font: 500 100%/1.4 'DM Sans', system-ui, sans-serif;
+  letter-spacing: -.02em;
+}
+
+:root:has(meta[name=color-scheme][content=light]) { color-scheme: light; }
+:root:has(meta[name=color-scheme][content=dark]) { color-scheme: dark; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: auto;
+  max-width: 90rem;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+h1, h2, h3, p, figure { margin: 0; }
+h1, h2 { line-height: 1.06; letter-spacing: -.055em; font-weight: 750; }
+h2 { font-size: 2rem; }
+button, input, select, a { font: inherit; letter-spacing: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+svg {
+  width: 1.25em;
+  height: 1.25em;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Shared classes */
+.sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+.row { display: flex; align-items: center; justify-content: center; gap: .55rem; }
+.round-icon {
+  display: block;
+  width: 6rem;
+  height: 6rem;
+  padding: 1.6rem;
+  border-radius: 50%;
+  background: var(--pale);
+  color: var(--blue);
+  margin: 0 auto 2rem;
+}
+.message:not(:empty) { color: light-dark(#992a21, #ff9d93); padding: .75rem 1rem 0; }
+
+/* Header and footer */
+header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: clamp(1rem, 3.5dvh, 2rem) clamp(1.25rem, 5vw, 2.5rem);
+  font-size: 1.125rem;
+}
+.logo { font-size: 2.25rem; font-weight: 850; letter-spacing: -.086em; line-height: 1; }
+.logo::after { content: '.'; color: var(--blue); margin-left: .05em; }
+footer { flex-wrap: wrap; padding: 2rem 1rem; color: var(--muted); font-size: .94rem; }
+
+@media (max-width: 44rem) {
+  header { padding-block: 1rem; }
+  .logo { font-size: 2rem; }
+}
+@media (max-width: 23rem) {
+  header { padding-inline: 1rem; font-size: 1rem; }
+}
+@media (max-height: 38rem) {
+  header { padding-block: .35rem; }
+  footer { padding-block: .75rem; }
+}
