@@ -147,7 +147,8 @@ function startCall(id) {
   }
 
   function addTile(id, label, connection) {
-    const tile = $('#tile').content.firstElementChild.cloneNode(true)
+    // iOS 27 never paints streams in a <video> made by template cloneNode(): https://webkit.org/b/323213
+    const tile = document.importNode($('#tile').content.firstElementChild, true)
     const video = tile.querySelector('video')
     const play = tile.querySelector('button')
     const caption = tile.querySelector('figcaption')
