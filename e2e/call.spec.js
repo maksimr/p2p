@@ -5,7 +5,7 @@ test('invites and device recovery fit phone and tablet screens', async ({ contex
   await page.setViewportSize({ width: 390, height: 784 })
   await page.goto('/#incomplete')
   await expect(page.getByRole('heading', { name: 'Incomplete link' })).toBeVisible()
-  await page.getByText('Back to home').click()
+  await page.getByRole('link', { name: 'Back to home' }).click()
   await page.getByRole('button', { name: 'How it works' }).click()
   await expect(page.getByRole('dialog')).toBeInViewport({ ratio: 1 })
   await page.getByText('Got it').click()
