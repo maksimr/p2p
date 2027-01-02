@@ -1,5 +1,6 @@
 import { joinRoom } from 'trystero'
 import { $ } from '../../lib/dom.js'
+import { createMedia } from '../../lib/media.js'
 import { addTile, removeTile, setRearCamera, showStream, stopGrid, tileCount } from './grid.js'
 import { setUpSettings } from './settings.js'
 
@@ -27,12 +28,17 @@ export function startCall(id) {
   const copy = $('#copy')
   copy.focus()
 
-  const local = new MediaStream()
   const receivers = new Set()
   const notice = $('#notice')
   const controls = { audio: $('#audio'), video: $('#video') }
   const flip = $('#flip')
-  const camera = { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }
+  const media = createMedia({
+    onChange: () => share(),
+    onReplace(previous, track) {
+      if (receivers.size) room.replaceTrack(previous, track, { target: [...receivers] }).catch(shareFailed)
+    },
+    onSwitchFailed() { notice.textContent = 'Could not switch cameras.' },
+  })
   let guestNumber = 0
   let left = false
 
@@ -86,7 +92,7 @@ export function startCall(id) {
       await initialCapture
       if (left || connection.signalingState === 'closed') return
       // A guest without devices still needs an offer to receive the other person's video.
-      if (!local.active) connection.addTransceiver('video', { direction: 'recvonly' })
+      if (!media.stream.active) connection.addTransceiver('video', { direction: 'recvonly' })
       beginSharing()
     } else {
       connection.addEventListener('signalingstatechange', function onAnswer() {
@@ -98,7 +104,7 @@ export function startCall(id) {
 
     function beginSharing() {
       receivers.add(peerId)
-      if (local.active) share(peerId)
+      if (media.stream.active) share(peerId)
     }
   })
   room.onPeerStream((stream, { peerId, metadata }) => showStream(peerId, stream, metadata))
@@ -112,106 +118,59 @@ export function startCall(id) {
     if (code === 'peer-connect-failed') notice.textContent = 'Could not connect to a participant. Try another network.'
   })
 
-  const trackFor = kind => local.getTracks().find(track => track.kind === kind)
+  function shareFailed() {
+    notice.textContent = 'Could not share your media. Leave and rejoin to retry.'
+  }
 
   function share(target) {
     const metadata = {}
     const paused = []
     for (const [kind, button] of Object.entries(controls)) {
-      const track = trackFor(kind)
-      if (track?.enabled && track.muted) paused.push(button.getAttribute('aria-label'))
-      metadata[kind] = !!track?.enabled && !track.muted
+      const state = media.stateOf(kind)
+      if (state === 'paused') paused.push(button.getAttribute('aria-label'))
+      metadata[kind] = state === 'on'
       button.setAttribute('aria-pressed', metadata[kind])
     }
     flip.disabled = controls.video.disabled || !metadata.video
+    flip.title = flip.ariaLabel = media.isRear() ? 'Switch to front camera' : 'Switch to back camera'
+    setRearCamera(media.isRear())
     $('#interruption').textContent = paused.length
       ? `Capture paused. Another tab may be using your devices. Select ${paused.join(' and ')} to resume here.`
       : ''
-    showStream('self', local, metadata)
+    showStream('self', media.stream, metadata)
     if (!receivers.size) return
-    room.addStream(local, { target: target ?? [...receivers], metadata }).catch(() => {
-      notice.textContent = 'Could not share your media. Leave and rejoin to retry.'
-    })
+    room.addStream(media.stream, { target: target ?? [...receivers], metadata }).catch(shareFailed)
   }
 
-  async function switchCamera() {
-    const next = camera.facingMode === 'environment' ? 'user' : 'environment'
-    // Some phones can only open one camera at a time.
-    trackFor('video').stop()
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { ...camera, facingMode: { exact: next } } })
-      camera.facingMode = next
-      return stream
-    } catch {
-      if (left) return
-      notice.textContent = 'Could not switch cameras.'
-      return navigator.mediaDevices.getUserMedia({ video: camera })
-    }
-  }
-
-  async function capture(constraints, switching = false) {
-    for (const kind of Object.keys(constraints)) controls[kind].disabled = true
-    if (constraints.video) flip.disabled = true
+  async function capture(kinds, open = media.capture) {
+    for (const kind of kinds) controls[kind].disabled = true
+    if (kinds.includes('video')) flip.disabled = true
     notice.textContent = ''
     try {
-      const stream = switching ? await switchCamera() : await navigator.mediaDevices.getUserMedia(constraints)
-      if (left) return stream?.getTracks().forEach(track => track.stop())
-      for (const track of stream.getTracks()) {
-        const previous = trackFor(track.kind)
-        if (previous) {
-          local.removeTrack(previous)
-          previous.stop()
-          if (receivers.size) room.replaceTrack(previous, track, { target: [...receivers] }).catch(() => {
-            notice.textContent = 'Could not share your media. Leave and rejoin to retry.'
-          })
-        }
-        local.addTrack(track)
-        if (track.kind === 'video') {
-          camera.facingMode = track.getSettings().facingMode || camera.facingMode
-          const rear = camera.facingMode === 'environment'
-          setRearCamera(rear)
-          flip.title = flip.ariaLabel = rear ? 'Switch to front camera' : 'Switch to back camera'
-          navigator.mediaDevices.enumerateDevices().then(devices => {
-            flip.hidden = devices.filter(device => device.kind === 'videoinput').length < 2
-          }).catch(() => { flip.hidden = true })
-        }
-        track.onmute = track.onunmute = () => share()
-        track.onended = () => {
-          local.removeTrack(track)
-          share()
-        }
-      }
+      await open(kinds)
+      if (left) return
       blocked = false
-      share()
+      if (kinds.includes('video')) media.canSwitchCamera().then(can => { flip.hidden = !can })
     } catch {
-      if (switching) {
-        local.removeTrack(trackFor('video'))
-        share()
-      }
-      blocked = !local.active
+      blocked = !media.stream.active
       if (!blocked || tileCount() > 1) notice.textContent = 'Check your device permissions. Use the mic or camera button to try again.'
     } finally {
       updateInvite()
-      for (const kind of Object.keys(constraints)) controls[kind].disabled = false
-      if (constraints.video) flip.disabled = controls.video.getAttribute('aria-pressed') !== 'true'
+      for (const kind of kinds) controls[kind].disabled = false
+      if (kinds.includes('video')) flip.disabled = controls.video.getAttribute('aria-pressed') !== 'true'
     }
   }
 
   for (const [kind, button] of Object.entries(controls)) {
-    button.onclick = () => {
-      const track = trackFor(kind)
-      if (!track || track.muted) return capture({ [kind]: kind === 'video' ? camera : true })
-      track.enabled = !track.enabled
-      share()
-    }
+    button.onclick = () => media.toggle(kind) || capture([kind])
   }
-  flip.onclick = () => capture({ video: camera }, true)
-  const initialCapture = capture({ audio: true, video: camera })
+  flip.onclick = () => capture(['video'], media.switchCamera)
+  const initialCapture = capture(['audio', 'video'])
 
   function disconnect() {
     left = true
     stopGrid()
-    local.getTracks().forEach(track => track.stop())
+    media.stop()
     return room.leave()
   }
   window.onpagehide = disconnect
