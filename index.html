@@ -20,6 +20,15 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9a2.8 2.8 0 1 1 4.1 2.5q-1.4.7-1.4 2M12 17v.1"/></svg>
         <span>How it works</span>
       </button>
+      <label for="theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path fill="currentColor" stroke="none" d="M12 2.5a9.5 9.5 0 0 1 0 19Z"/></svg>
+        <span>Theme</span>
+        <select id="theme" title="Theme">
+          <option value="light dark">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
       <p id="count" role="status" hidden><span></span><span class="sr-only"> in the call</span></p>
       <svg class="secure" viewBox="0 0 24 24" role="img" aria-label="End-to-end encrypted"><use href="#lock"/></svg>
     </header>
@@ -47,13 +56,6 @@
     <footer>
       <svg viewBox="0 0 24 24" aria-hidden="true"><g id="lock"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v1"/></g></svg>
       End-to-end encrypted
-      <label>Theme
-        <select id="theme">
-          <option value="light dark">System</option>
-          <option value="light">Light</option>
-          <option value="dark">Dark</option>
-        </select>
-      </label>
     </footer>
 
     <main id="call" hidden aria-label="Video call">

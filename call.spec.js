@@ -49,6 +49,9 @@ test('theme follows the system until changed at home or in a call', async ({ con
   await page.emulateMedia({ colorScheme: 'dark' })
   await expect(root).toHaveCSS('background-color', dark)
 
+  await page.getByRole('banner').getByRole('combobox', { name: 'Theme' }).click()
+  await expect(page.locator('select:open')).toBeVisible()
+  await page.keyboard.press('Escape')
   await theme.selectOption('Light')
   await page.reload()
   await expect(root).toHaveCSS('background-color', light)
