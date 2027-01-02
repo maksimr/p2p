@@ -21,7 +21,7 @@
     "test:knip": "knip --files",
     "test:depcruise": "depcruise src e2e scripts",
     "test:types": "tsc",
-    "test:unit": "node --test",
+    "test:unit": "node --test \"{src,scripts}/**/*.test.ts\"",
     "test:e2e": "playwright test"
   },
   "knip": {

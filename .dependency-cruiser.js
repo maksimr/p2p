@@ -16,7 +16,7 @@ function filesIn(folder, ...extensions) {
   return `${folder}[^/]+[.](${suffix})$`
 }
 
-const viewFiles = ['tsx', 'test.ts', 'module.css', 'module.css.d.ts']
+const viewFiles = ['tsx', 'spec.ts', 'module.css', 'module.css.d.ts']
 const allowedFiles = [
   main,
   filesIn(pages, ...viewFiles),
@@ -24,7 +24,7 @@ const allowedFiles = [
   '^src/hooks/use[A-Z][^/]*[.]ts$', // Hook names start with use, as in useSpeaker.ts.
   filesIn(services, 'ts'),
   filesIn(utils, 'ts'),
-  filesIn(assets, 'tsx', 'test.ts', 'svg'),
+  filesIn(assets, 'tsx', 'spec.ts', 'svg'),
   filesIn('^src/assets/styles/', 'css', 'css.d.ts'),
 
   filesIn(e2e, 'ts'),
@@ -37,7 +37,7 @@ const allowedFiles = [
 ]
 
 // $1 keeps the same folder and base name, e.g. invite.test.ts imports invite.ts.
-const unitTest = '^(.+)[.]test[.]tsx?$'
+const unitTest = '^((?:src|scripts)/.+)[.]test[.]tsx?$'
 const testedModule = '^$1[.]tsx?$'
 
 function allowImports(from, to) {
