@@ -145,7 +145,7 @@ test('three people can join by link and leave', async ({ context, page }) => {
     ]))
   }
   await expect(self).toHaveCSS('position', 'relative')
-  await expect(page.locator('#waiting')).toBeHidden()
+  await expect(page.getByText('Just you here')).toBeHidden()
   await expect(button(page, 'Copy link')).toBeVisible()
 
   await button(page, 'Leave').click()
@@ -164,7 +164,7 @@ test('each person chooses their own layout', async ({ context, page }) => {
   const chooseLayout = (name: string) => changeSettings(page, dialog => dialog.getByRole('radio', { name }).check())
   const widths = () => page.locator('figure').evaluateAll(tiles => tiles.map(tile => tile.clientWidth))
 
-  await expect(page.locator('#grid')).toHaveAttribute('data-layout', 'sidebar')
+  await expect(page.locator('[data-layout]')).toHaveAttribute('data-layout', 'sidebar')
   await chooseLayout('Spotlight')
   await expect(page.locator('figure:visible')).toHaveCount(1)
   await expect(page.locator('figure').first()).toBeHidden()
@@ -217,7 +217,7 @@ test('names and connection indicators appear once enabled', async ({ context, pa
   const guest = await joinCall(context, page.url())
   await expectConnected(page, guest)
   const names = (tab: Page) => tab.locator('figcaption:visible')
-  const indicators = (tab: Page) => tab.locator('.connection:visible')
+  const indicators = (tab: Page) => tab.getByTitle('Connection type and round-trip time')
   await expect(names(page)).toHaveCount(0)
   await expect(names(guest)).toHaveCount(0)
   await expect(indicators(page)).toHaveText([/^Direct · \d+ ms$/])

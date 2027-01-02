@@ -1,9 +1,11 @@
 import type { RefObject } from 'preact'
 import { CameraIcon, LinkIcon, LockIcon } from '../assets/Icons.tsx'
+import styles from './HelpDialog.module.css'
+import shared from '../assets/styles/Shared.module.css'
 
 export function HelpDialog({ dialogRef }: { dialogRef: RefObject<HTMLDialogElement | null> }) {
   return (
-    <dialog id="help-dialog" aria-labelledby="about" ref={dialogRef}>
+    <dialog class={styles.help} aria-labelledby="about" ref={dialogRef}>
       <h2 id="about">How it works</h2>
       <section>
         <LinkIcon />
@@ -21,7 +23,7 @@ export function HelpDialog({ dialogRef }: { dialogRef: RefObject<HTMLDialogEleme
         <p>Calls connect directly when possible. A relay may forward the call but can’t hear or see it. Participants and the relay can see your IP address.</p>
       </section>
       <a href="https://github.com/maksimr/p2p">GitHub ↗</a>
-      <form method="dialog"><button class="primary" autofocus>Got it</button></form>
+      <form method="dialog"><button class={shared.primary} autofocus>Got it</button></form>
     </dialog>
   )
 }

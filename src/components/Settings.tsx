@@ -1,4 +1,6 @@
 import type { ComponentChildren, RefObject } from 'preact'
+import styles from './Settings.module.css'
+import shared from '../assets/styles/Shared.module.css'
 import { ThemePicker } from './ThemePicker.tsx'
 
 type Layout = 'auto' | 'tiled' | 'spotlight' | 'sidebar'
@@ -20,10 +22,10 @@ const layouts: { value: Layout; label: string; icon: ComponentChildren }[] = [
 
 export function Settings({ dialogRef, settings, onChange }: Props) {
   return (
-    <dialog id="settings" aria-labelledby="settings-title" ref={dialogRef}>
+    <dialog class={styles.settings} aria-labelledby="settings-title" ref={dialogRef}>
       <h2 id="settings-title">Call settings</h2>
       <form method="dialog">
-        <fieldset id="layout">
+        <fieldset class={styles.layouts}>
           <legend>Layout</legend>
           {layouts.map(({ value, label, icon }) => (
             <label key={value}>
@@ -35,14 +37,14 @@ export function Settings({ dialogRef, settings, onChange }: Props) {
         </fieldset>
         <label>
           Show names
-          <input type="checkbox" role="switch" checked={settings.names} onChange={event => onChange({ names: event.currentTarget.checked })} />
+          <input class={styles.switch} type="checkbox" role="switch" checked={settings.names} onChange={event => onChange({ names: event.currentTarget.checked })} />
         </label>
         <label>
           Show connection indicators
-          <input type="checkbox" role="switch" checked={settings.connections} onChange={event => onChange({ connections: event.currentTarget.checked })} />
+          <input class={styles.switch} type="checkbox" role="switch" checked={settings.connections} onChange={event => onChange({ connections: event.currentTarget.checked })} />
         </label>
         <ThemePicker />
-        <button class="primary">Done</button>
+        <button class={shared.primary}>Done</button>
       </form>
     </dialog>
   )

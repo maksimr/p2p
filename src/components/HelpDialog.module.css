@@ -1,0 +1,5 @@
+.help section { display: grid; grid-template-columns: 1.5rem 1fr; gap: .4rem .9rem; margin-top: 1.5rem; }
+.help svg { color: var(--blue); width: 1.5rem; height: 1.5rem; }
+.help h3 { font-size: 1.2rem; line-height: 1.25; }
+.help p { grid-column: 2; color: var(--muted); font-weight: 470; }
+.help a { color: var(--blue); width: fit-content; margin: .5rem auto; }
