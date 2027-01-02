@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>p2p on a phone and tablet</title>
+    <style>
+      body { margin: 0; height: 100vh; display: flex; justify-content: center; align-items: center; gap: 56px; }
+      .device {
+        position: relative;
+        overflow: hidden;
+        background: white;
+        border: 17px solid #191b1d;
+        border-radius: 50px;
+        box-shadow: 0 0 0 2px #626468, 0 0 0 4px #141517, 0 8px 14px #0002;
+      }
+      .device::before {
+        content: '9:41';
+        display: block;
+        margin: 0 18px 0 30px;
+        background: url('../assets/status.png') right center / 72px auto no-repeat;
+        color: #141824;
+        font: bold 14px/28px sans-serif;
+      }
+      .device::after {
+        content: '';
+        display: block;
+        margin: 0 auto 10px;
+        width: 166px;
+        height: 5px;
+        border-radius: 5px;
+        background: #141824;
+      }
+      .phone { border-width: 10px; border-radius: 58px; }
+      .phone::before { margin: 0 28px 0 48px; font-size: 16px; line-height: 52px; }
+      .phone::after { width: 128px; margin-block: 10px; }
+      .island { position: absolute; inset: 12px 0 auto; margin: auto; width: 104px; height: 30px; border-radius: 16px; background: #070808; }
+      iframe { display: block; border: 0; }
+    </style>
+  </head>
+  <body>
+    <div class="device phone">
+      <div class="island"></div>
+      <iframe id="phone" title="Phone" width="390" height="706" src="call.html"></iframe>
+    </div>
+    <div class="device">
+      <iframe id="tablet" title="Tablet" width="900" height="610" src="call.html"></iframe>
+    </div>
+  </body>
+</html>
