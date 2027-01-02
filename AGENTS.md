@@ -1,0 +1,49 @@
+# Working on p2p
+
+This is a browser-only video call app built with Preact, TypeScript, Vite and Trystero. You don't need a local signaling server.
+
+## Run locally
+
+Use Node.js 22.18 or newer and npm. CI uses Node 24.
+
+```sh
+npm ci
+npx playwright install chromium --only-shell
+npm run dev
+```
+
+Use localhost or HTTPS for camera and microphone access. To test two live feeds on a Mac with Safari, open the second call link in another browser. Safari can pause capture in the first tab.
+
+## Changing a call
+
+- `src/main.tsx` chooses Home, Join or Call. Opening an invite must not join the room or request devices until the visitor clicks "Join call".
+- `src/utils/invite.ts` validates room IDs and pasted links. Keep the ID in the URL fragment. It doubles as the Trystero password, so never log it or put it in a query string.
+- `src/services/session.ts` owns room membership and publishes `CallSession` snapshots to the UI. Keep the local participant first in `people`. The data-channel answerer offers media first because simultaneous offers can mute Safari tracks.
+- `src/services/media.ts` owns local tracks. Keep `paused` for browser interruptions distinct from `off`. Stop tracks that arrive after the user leaves.
+
+## TypeScript and styles
+
+Use explicit `.ts` and `.tsx` extensions for local imports and `import type` for types. Node runs the tests and scripts directly, so keep TypeScript syntax erasable.
+
+Keep each `.module.css` beside its component. After adding, renaming or removing classes, run `npm run css:types` and commit the generated `.module.css.d.ts` files with the CSS. `npm run css:check` rejects stale declarations and unused classes.
+
+## Verification
+
+- Put unit tests beside the code in `src/`. Run one with `node --test src/utils/invite.test.ts`.
+- Cover call behavior in `e2e/call.spec.ts`. Run one case with `npx playwright test -g 'three people'`. Playwright starts Vite on port 5175. Tests use simulated media devices and in-memory Nostr relays from `e2e/fakes.ts`, but real WebRTC between tabs.
+- To match CI, run `npm test` and then `npm run build`. The test command checks CSS, runs TypeScript, then runs unit and browser tests. The build uses a relative base for GitHub Pages.
+
+## Commit messages and releases
+
+Use Conventional Commits: `type(scope): Short imperative summary`. Name the affected area, keep the subject within 72 characters and explain the change and its reason in the body after a blank line. For example:
+
+```text
+fix(forms): Keep unsaved changes when saving fails
+
+The form clears as soon as the user clicks Save. Wait until the save
+succeeds so users can retry without retyping their changes.
+```
+
+Release notes use the subjects of `feat`, `fix` and `perf` commits, without the prefix. Write them for users. Mark incompatible changes with `!` before the colon and a one-line `BREAKING CHANGE: ...` footer explaining how to upgrade.
+
+Keep owner PRs targeting `main` in draft if they need review. `.github/workflows/pages.yml` automatically squash-merges and deploys them once they leave draft and pass CI.
