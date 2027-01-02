@@ -176,6 +176,36 @@ test('each person chooses their own layout', async ({ context, page }) => {
   expect(new Set(await widths()).size).toBe(1)
 })
 
+test('the spotlight follows the loudest guest', async ({ context, page }) => {
+  await fakeRelays(context)
+  await spyOnWebRTC(context)
+  await page.addInitScript(() => {
+    RTCRtpReceiver.prototype.getSynchronizationSources = function () {
+      return [{ audioLevel: this.track.id === window.loudTrack ? 0.5 : 0 }]
+    }
+  })
+  await startCall(page)
+  const second = await joinCall(context, page.url())
+  await expectConnected(page, second)
+  const third = await joinCall(context, page.url())
+  await expectConnected(page, second, third)
+  await changeSettings(page, dialog => dialog.getByRole('radio', { name: 'Spotlight' }).check())
+  const guest = number => page.locator(`video[aria-label="Guest ${number}"]`)
+  await expect(guest(1)).toBeVisible()
+  await expect(guest(2)).toBeHidden()
+
+  const track = await guest(2).evaluate(v => v.srcObject.getAudioTracks()[0].id)
+  await page.evaluate(id => { window.loudTrack = id }, track)
+  await expect(guest(2)).toBeVisible()
+  await expect(guest(1)).toBeHidden()
+  await page.evaluate(() => { window.loudTrack = null })
+  await page.waitForTimeout(1500) // Longer than one speaker check.
+  await expect(guest(2)).toBeVisible()
+
+  await button(third, 'Leave').click()
+  await expect(guest(1)).toBeVisible()
+})
+
 test('names and connection indicators appear once enabled', async ({ context, page }) => {
   await fakeRelays(context)
   await spyOnWebRTC(context)
