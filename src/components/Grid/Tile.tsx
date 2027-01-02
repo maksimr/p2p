@@ -1,11 +1,11 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { Icon } from './Icon.tsx'
-import { IconName } from './Icon.const.ts'
+import { Icon } from '../Icon/Icon.tsx'
+import { IconName } from '../Icon/Icon.const.ts'
 import styles from './Grid.module.css'
-import shared from '../assets/styles/Shared.module.css'
-import type { Person } from '../services/session.ts'
+import shared from '../../assets/styles/Shared.module.css'
+import type { Person } from '../../services/session.ts'
 import { ConnectionBadge } from './ConnectionBadge.tsx'
-import type { CallSettings } from './Settings.tsx'
+import type { CallSettings } from '../Settings/Settings.tsx'
 
 export function Tile({ person, speaking, settings }: { person: Person; speaking: boolean; settings: CallSettings }) {
   const { label, connection, stream, audio, video } = person

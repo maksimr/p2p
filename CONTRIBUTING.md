@@ -30,7 +30,7 @@ After you add, rename or remove a class in a `.module.css` file, run `npm run bu
 
 `npm run test:knip` uses [Knip](https://knip.dev) to find JavaScript and TypeScript files that no entry point imports. The mockup pages are extra entry points in `package.json`.
 
-`npm run test:depcruise` checks file locations and imports in `src/`, `e2e/` and `scripts/` against `.dependency-cruiser.js`. Only `src/main.tsx` imports the session at runtime outside `services/`. Pages, components, hooks and mockups can import its types. Keep unit tests beside the module they import, for example `invite.test.ts` beside `invite.ts`.
+`npm run test:depcruise` checks file locations and imports in `src/`, `e2e/` and `scripts/` against `.dependency-cruiser.js`. Only `src/main.tsx` imports the session at runtime outside `services/`. Pages, components, hooks and mockups can import its types. Only a component can import from the `assets/`, `hooks/` and `utils/` folders inside its own folder. Keep unit tests beside the module they import, for example `invite.test.ts` beside `invite.ts`.
 
 Run `npm run test:unit` or `npm run test:e2e` to run just the unit or browser tests.
 

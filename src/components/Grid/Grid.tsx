@@ -1,7 +1,7 @@
 import styles from './Grid.module.css'
-import { useSpeaker } from '../hooks/useSpeaker.ts'
-import type { Person } from '../services/session.ts'
-import type { CallSettings } from './Settings.tsx'
+import { useSpeaker } from './hooks/useSpeaker.ts'
+import type { Person } from '../../services/session.ts'
+import type { CallSettings } from '../Settings/Settings.tsx'
 import { Tile } from './Tile.tsx'
 
 export function Grid({ people, rear, settings }: { people: Person[]; rear: boolean; settings: CallSettings }) {

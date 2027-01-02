@@ -1,0 +1,5 @@
+.dots { display: block; width: clamp(7rem, 20dvh, 9.5rem); height: auto; margin: 0 auto 2.25rem; }
+
+@media (max-height: 38rem) {
+  .dots { margin-bottom: 1rem; }
+}

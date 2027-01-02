@@ -19,7 +19,6 @@
 }
 
 /* Used by the pages inside */
-.dots { display: block; width: clamp(7rem, 20dvh, 9.5rem); height: auto; margin: 0 auto 2.25rem; }
 .lead { margin-top: 1rem; font-size: clamp(1.08rem, 1rem + .45vw, 1.3rem); color: var(--muted); font-weight: 470; }
 .actions { width: min(100%, 24.625rem); margin: clamp(2rem, 6dvh, 3.5rem) auto 0; }
 
@@ -33,6 +32,5 @@
 }
 @media (max-height: 38rem) {
   .intro, .footer { padding-block: .75rem; }
-  .dots { margin-bottom: 1rem; }
   .actions { margin-top: 1rem; }
 }

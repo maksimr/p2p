@@ -1,6 +1,6 @@
 import type { TargetedEvent } from 'preact'
-import { Icon } from './Icon.tsx'
-import { IconName } from './Icon.const.ts'
+import { Icon } from '../Icon/Icon.tsx'
+import { IconName } from '../Icon/Icon.const.ts'
 import styles from './ThemePicker.module.css'
 
 const colorScheme = document.querySelector<HTMLMetaElement>('meta[name=color-scheme]')!

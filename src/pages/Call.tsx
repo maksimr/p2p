@@ -1,12 +1,12 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks'
-import { Icon } from '../components/Icon.tsx'
-import { IconName } from '../components/Icon.const.ts'
+import { Icon } from '../components/Icon/Icon.tsx'
+import { IconName } from '../components/Icon/Icon.const.ts'
 import styles from './Call.module.css'
 import shared from '../assets/styles/Shared.module.css'
-import { CopyLink } from '../components/CopyLink.tsx'
-import { Grid } from '../components/Grid.tsx'
-import { Header } from '../components/Header.tsx'
-import { Settings, type CallSettings } from '../components/Settings.tsx'
+import { CopyLink } from '../components/CopyLink/CopyLink.tsx'
+import { Grid } from '../components/Grid/Grid.tsx'
+import { Header } from '../components/Header/Header.tsx'
+import { Settings, type CallSettings } from '../components/Settings/Settings.tsx'
 import type { CallSession } from '../services/session.ts'
 
 export function Call({ call }: { call: CallSession }) {

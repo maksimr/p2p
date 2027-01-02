@@ -1,7 +1,7 @@
 import type { ComponentChildren, RefObject } from 'preact'
 import styles from './Settings.module.css'
-import shared from '../assets/styles/Shared.module.css'
-import { ThemePicker } from './ThemePicker.tsx'
+import shared from '../../assets/styles/Shared.module.css'
+import { ThemePicker } from '../ThemePicker/ThemePicker.tsx'
 
 type Layout = 'auto' | 'tiled' | 'spotlight' | 'sidebar'
 
